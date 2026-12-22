@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.webmanifest"><title>Aggregation Tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aggregations"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#181b22" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#151a23;--ink2:#3a4253;--mute:#6b7384;--line:#e4e7ec;--line2:#d2d7df;
+  --acc:#0c8794;--acc3:#0a717c;--acc2:#e3f3f4;--ok:#16935f;--ok2:#e5f5ec;--bad:#cc3d33;--bad2:#fcebea;--warn:#9a5d07;--warn2:#fdf3e1;
+  --ind:#f8edc8;--ind2:#e6d48f;--early:#efede7;--early2:#d3cfc4;--late:#f3dfc9;--late2:#ddb993;--photo:#1aa3b3;--fix:#d64545;
+  --sh:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05);--r:16px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1116;--card:#181b22;--ink:#eceef3;--ink2:#c6cbd5;--mute:#8e96a7;--line:#262a34;--line2:#363c4a;
+  --acc:#3cc2cd;--acc3:#62d0d9;--acc2:#12302f;--ok:#46d295;--ok2:#11301f;--bad:#ff7b72;--bad2:#3a1c1b;--warn:#f0b357;--warn2:#3a2a10;
+  --ind:#3b3420;--ind2:#5c5130;--early:#2a2a28;--early2:#45443f;--late:#3d2e22;--late2:#5e4630;--sh:none;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;transition:background .15s,color .15s,box-shadow .15s,border-color .15s}
+button:disabled{opacity:.5;cursor:default}
+code{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--acc2);color:var(--ink2);padding:1px 6px;border-radius:5px;word-break:break-all}
+.mono{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace!important}
+/* header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line)}
+.hin{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.brand svg{width:34px;height:34px;flex:none;border-radius:10px;box-shadow:0 4px 12px rgba(12,135,148,.3)}
+.brand b{display:block;font-size:16.5px;line-height:1.15;letter-spacing:-.01em}
+.brand span{display:block;color:var(--mute);font-size:12.5px}
+nav{display:flex;gap:2px;background:color-mix(in srgb,var(--line) 70%,var(--bg));border-radius:11px;padding:3px}
+nav button{background:transparent;color:var(--ink2);padding:6px 14px;font-weight:600;font-size:13.5px;border-radius:8px}
+nav button:hover{color:var(--ink)}
+nav button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.hright{margin-left:auto}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 80px;display:flex;flex-direction:column;gap:16px}
+/* building blocks */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--sh)}
+.card h2{font-size:16.5px;margin:0 0 12px;letter-spacing:-.01em}
+.card h3{font-size:14.5px;margin:18px 0 8px}
+.muted{color:var(--mute)}.small{font-size:12.5px}
+.primary{background:var(--acc);color:#fff;font-weight:650;padding:9px 16px;display:inline-flex;align-items:center;gap:7px;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 28%,transparent)}
+.primary:hover{background:var(--acc3)}
+.btn2{background:var(--acc2);color:var(--acc);font-weight:600;padding:8px 13px;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn2:hover{background:color-mix(in srgb,var(--acc2) 75%,var(--acc) 18%)}
+.sm{padding:6px 11px!important;font-size:13px!important}
+.ghost{background:transparent;color:var(--mute);padding:7px 11px;font-weight:600;font-size:13.5px}
+.ghost:hover{background:var(--acc2);color:var(--ink)}
+.danger:hover{background:var(--bad2);color:var(--bad)}
+.link{background:none;color:var(--acc);padding:4px 0;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.link:hover{text-decoration:underline}
+.iconbtn{width:30px;height:30px;padding:0;border-radius:8px;background:transparent;color:var(--mute);display:grid;place-items:center;font-size:20px;line-height:1;flex:none}
+.iconbtn:hover:not(:disabled){background:var(--bad2);color:var(--bad)}
+.grow{flex:1}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.phead h1,.hero h1{font-size:26px;margin:2px 0 0;letter-spacing:-.02em}
+.eyebrow{color:var(--mute);font-weight:650;font-size:12.5px;text-transform:uppercase;letter-spacing:.07em}
+.hero .dl{color:var(--acc)}
+.hero .runs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.shd{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.shd h2{margin:0}
+.count{font-size:12px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-left:4px;vertical-align:2px}
+/* day phases (colors of the lab scheme) */
+.ph-induction{background:var(--ind);border-color:var(--ind2)!important}
+.ph-early{background:var(--early);border-color:var(--early2)!important}
+.ph-late{background:var(--late);border-color:var(--late2)!important}
+/* today card */
+.thead{display:flex;gap:16px;align-items:flex-start}
+.dbig{width:76px;height:76px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;border:1px solid var(--line2)}
+.dbig small{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink2);font-weight:650;opacity:.75}
+.dbig b{font-size:28px;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tinfo{flex:1;min-width:0}
+.trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.elabel{font-weight:750;font-size:18px;color:var(--ink)}
+a.elabel:hover{color:var(--acc);text-decoration:none}
+.code{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+.tinfo h2,.tinfo h3{margin:1px 0 3px;font-size:15.5px;font-weight:600;color:var(--ink2)}
+.sub{color:var(--mute);font-size:13.5px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sub b{color:var(--ink2);font-weight:600}
+.cchip{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--ink2);white-space:nowrap}
+.cchip b{color:var(--acc)}
+.ring{position:relative;width:50px;height:50px;flex:none}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.tomorrow{margin-top:12px;font-size:13.5px;color:var(--ink2);padding-top:10px;border-top:1px solid var(--line)}
+.tomorrow span{font-weight:700;color:var(--mute);margin-right:6px}
+/* timeline strip */
+.strip{display:flex;gap:3px;margin:16px 0 4px;overflow-x:auto;padding:3px 2px 4px}
+.sd{flex:1 1 0;min-width:31px;height:40px;padding:4px 0 0;border-radius:7px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent;color:var(--ink2);font-size:10.5px;font-weight:650;position:relative;font-variant-numeric:tabular-nums}
+.sd span{line-height:1.15}
+.sd em{font-style:normal;font-weight:500;font-size:10.5px;color:var(--mute);line-height:1}
+.sd i{display:flex;gap:3px;height:7px;align-items:center}
+.mph,.mfx{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--photo);flex:none}
+.mfx{background:var(--fix);border-radius:1px;transform:rotate(45deg) scale(.88)}
+.sd.past{opacity:.5}
+.sd.past.ok{opacity:.75}
+.sd.ok::after,.sd.miss::after{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:3px;border-radius:2px;background:var(--ok)}
+.sd.miss::after{background:var(--bad);opacity:.75}
+.sd.today{outline:2.5px solid var(--acc);outline-offset:1px;opacity:1;color:var(--ink)}
+.sd:hover{filter:brightness(.95)}
+.strip.big .sd{height:60px;font-size:12px;padding-top:6px;gap:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:14px;height:10px;border-radius:3px;border:1px solid}
+.lg.okb{background:var(--ok);border-color:var(--ok);height:4px}
+.lg.missb{background:var(--bad);border-color:var(--bad);height:4px;opacity:.75}
+/* checklist */
+.clist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:11px;background:var(--bg);border:1px solid transparent;flex-wrap:wrap}
+.item:hover{border-color:var(--line2)}
+.cb{width:24px;height:24px;border-radius:7px;border:2px solid var(--line2);background:var(--card);color:transparent;display:grid;place-items:center;padding:0;flex:none}
+.cb svg{width:15px;height:15px;stroke-width:3.2}
+.cb:hover{border-color:var(--acc)}
+.item.done .cb{background:var(--ok);border-color:var(--ok);color:#fff}
+.itxt{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;font-size:14.5px}
+.itxt svg{color:var(--mute);flex:none}
+.item.photo .itxt svg{color:var(--photo)}
+.item.stop .itxt svg{color:var(--fix)}
+.item.stop{background:color-mix(in srgb,var(--bad2) 65%,var(--bg))}
+.item.done .itxt span{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 55%,transparent)}
+.itxt small{color:var(--mute);font-size:11.5px;margin-left:auto;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip,.step{font-size:12.5px;font-weight:650;padding:3px 10px;border-radius:999px;background:var(--card);color:var(--ink2);border:1px solid var(--line2);display:inline-flex;align-items:center;gap:4px}
+.chip svg,.step svg{width:12px;height:12px;stroke-width:3.2}
+.chip:hover,.step:hover{border-color:var(--acc)}
+.chip.on,.step.on{background:var(--ok2);border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}
+.modal .chip.on{background:var(--acc2);border-color:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc)}
+textarea.note{width:100%;resize:none;border:1px dashed var(--line2);border-radius:10px;padding:6px 10px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;min-height:34px;overflow:hidden;display:block}
+textarea.note:focus{outline:none;border-style:solid;border-color:var(--acc);background:var(--card);box-shadow:0 0 0 3px var(--acc2)}
+textarea.note:not(:placeholder-shown){border-style:solid;border-color:color-mix(in srgb,var(--warn) 25%,transparent);background:var(--warn2)}
+.clist + .nwrap{margin-top:8px}
+.nwrap{display:flex;gap:8px;align-items:flex-start}.nwrap textarea.note{flex:1;min-width:0}
+.micb{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;background:var(--acc2);color:var(--acc);font-weight:650;font-size:13.5px}
+.micb:hover{background:var(--acc);color:#fff}.micb svg{width:17px;height:17px}
+.micb{height:40px;padding:0 14px;font-size:15px}
+#voice .mback{z-index:60}.vmodal{width:min(560px,100%)}
+.vex{font-size:13.5px;margin:0 0 10px;background:var(--bg);border-radius:10px;padding:8px 12px}.vex summary{cursor:pointer;font-weight:650;color:var(--acc)}.vex p{margin:6px 0 0}
+.vfill{background:var(--acc2);border-radius:12px;padding:10px 14px;margin:2px 0 12px;font-size:14px}.vfill details{margin-top:4px}.vfill summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px}.vfill p{margin:4px 0 0;font-size:13px;color:var(--ink2)}
+.mhead .vexb{margin-right:10px}.vxs{display:none}@media (max-width:600px){.vxl{display:none}.vxs{display:inline}.mhead .vexb{padding:7px 10px}}.vmodal .mfoot .primary,.vmodal .mfoot .btn2{white-space:nowrap}
+.vtext{width:100%;min-height:150px;resize:vertical;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.45;background:var(--card);color:var(--ink);display:block}
+.vtext:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+.vmic{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:4px 0 10px;border-radius:14px;background:var(--bg);border:1px solid var(--line2);color:var(--ink2);text-align:left;font-size:14px}
+.vmic .vbig{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;flex:none}
+.vmic .vbig svg{width:22px;height:22px}
+.vmic.on{border-color:color-mix(in srgb,var(--fix) 45%,transparent);background:color-mix(in srgb,var(--fix) 8%,var(--card))}
+.vmic.on .vbig{background:var(--fix);animation:vpulse 1.3s ease-out infinite}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--fix) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.vhint{font-size:13.5px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;margin:10px 0 0}
+.vup{display:inline-flex!important;flex-direction:row!important;align-items:center;margin:0 0 10px;cursor:pointer;font-size:14px}.vup.busy{opacity:.55;pointer-events:none}
+.vprog{font-size:13.5px;color:var(--ink2);margin:-2px 0 10px;display:flex;align-items:center;gap:8px}
+.vprog .bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden;max-width:180px}.vprog .bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.vprog.bad{color:var(--bad)}
+.nt::before{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 1.5px var(--card)}
+.mc{position:relative}
+.wnt{flex-basis:100%;font-size:13px;color:var(--ink2);background:var(--warn2);border-radius:8px;padding:4px 9px;white-space:pre-line;margin:2px 0 0}
+.wgrid{display:grid;grid-template-columns:200px 1fr;gap:10px 16px;align-items:start;margin-top:6px}
+.wgrid label{font-weight:650;font-size:14px;padding-top:7px}
+.wgrid textarea.note{min-height:38px}
+/* agenda */
+.arow{display:flex;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.arow:first-of-type{border-top:0}
+.adate{width:120px;flex:none;display:flex;flex-direction:column}
+.adate b{font-size:14px}.adate span{font-size:12.5px;color:var(--mute)}
+.aent{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.ag{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;flex-wrap:wrap}
+.ag:hover{text-decoration:none;color:var(--acc)}
+.dpill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.dpill.ph-induction{background:var(--ind)}.dpill.ph-early{background:var(--early)}.dpill.ph-late{background:var(--late)}
+textarea.mono{white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.dpill.fx{background:var(--bad2);border-color:color-mix(in srgb,var(--fix) 40%,transparent)!important;color:var(--bad)}
+.missed summary{cursor:pointer;font-weight:650;color:var(--warn)}
+.mrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;background:none;width:100%;text-align:left;color:var(--ink);border-radius:0}
+.mrow:first-of-type{margin-top:10px}
+.mrow:hover{color:var(--acc)}
+/* experiment page */
+.back{background:none;color:var(--mute);font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:4px;padding:0;align-self:flex-start}
+.back:hover{color:var(--acc)}
+.etop{display:flex;gap:16px;align-items:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.aim{margin:14px 0 0;color:var(--ink2);white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}
+.elist th,.ctable th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:650;padding:6px 10px;border-bottom:1px solid var(--line)}
+.elist td,.ctable td{padding:10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.elist tr:last-child td,.ctable tr:last-child td{border-bottom:0}
+.elist tbody tr{cursor:pointer}.elist tbody tr:hover td{background:var(--bg)}
+.ctable{margin-top:14px}
+.ckey{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;background:var(--acc2);color:var(--acc);font-weight:750;font-size:13px;padding:0 6px}
+.pbar{display:inline-block;width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;vertical-align:middle;margin-right:8px}
+.pbar i{display:block;height:100%;background:var(--ok)}
+.spill{font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.spill.ok{background:var(--ok2);color:var(--ok);border-color:transparent}
+.spill.late{background:var(--warn2);color:var(--warn);border-color:transparent}
+.spill.st-running{background:var(--acc2);color:var(--acc);border-color:transparent}
+.spill.st-planned{background:var(--warn2);color:var(--warn);border-color:transparent}
+.dayrow{display:flex;gap:16px;padding:12px 10px;border-top:1px solid var(--line);scroll-margin-top:96px}
+.dayrow.today{background:color-mix(in srgb,var(--acc2) 60%,transparent);border-radius:12px;border-top-color:transparent}
+.dayrow.today + .dayrow{border-top-color:transparent}
+.dayrow.flash{animation:flash 1.8s}
+@keyframes flash{0%,45%{box-shadow:0 0 0 3px var(--acc);border-radius:12px}100%{box-shadow:0 0 0 0 transparent}}
+.dleft{width:118px;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.dleft .dpill{font-size:13px}
+.ddate{font-size:13px;color:var(--mute)}
+.tbadge{font-size:10.5px;font-weight:750;text-transform:uppercase;letter-spacing:.07em;color:#fff;background:var(--acc);border-radius:5px;padding:0 6px}
+.dcount{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dayrow.ok .dcount{color:var(--ok);font-weight:700}
+.dmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.dayrow.future .item{background:transparent;border:1px dashed var(--line2)}
+.dayrow.past:not(.today) .item:not(.done){box-shadow:inset 3px 0 0 color-mix(in srgb,var(--bad) 55%,transparent)}
+.stop{padding:12px 0;border-top:1px solid var(--line)}
+.stop:first-of-type{border-top:0}
+.shead{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.an{display:flex;align-items:center;gap:10px;margin:8px 0 0 4px;flex-wrap:wrap}
+.atype{font-size:12.5px;font-weight:700;color:var(--ink2);min-width:96px}
+.steps{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.sarr{color:var(--line2);font-weight:700}
+.snote{font-size:13px;color:var(--mute);margin:6px 0 0 4px}
+.result{position:relative;margin-top:14px;padding:12px 44px 12px 14px;border-radius:12px;background:var(--ok2);border:1px solid color-mix(in srgb,var(--ok) 28%,transparent);font-size:14px}
+.result .iconbtn{position:absolute;top:6px;right:6px}
+.result ol{margin:6px 0 4px;padding-left:20px}
+.rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.status{padding:9px 12px;border-radius:10px;font-size:13.5px;margin-top:10px}
+.status.bad{background:var(--bad2);color:var(--bad)}.status.warn{background:var(--warn2);color:var(--warn)}.status .link{font-size:inherit;padding:0;font-weight:650}
+.status.bad a{color:inherit;font-weight:650}
+.gstat{display:flex;gap:12px;align-items:flex-start}
+.gdot{width:11px;height:11px;border-radius:50%;background:var(--ok);margin-top:5px;flex:none;box-shadow:0 0 0 4px var(--ok2)}
+.gdot.off{background:var(--line2);box-shadow:0 0 0 4px var(--acc2)}
+.gstat p{margin:3px 0 0}
+ol.gsteps{margin:8px 0 4px;padding-left:22px;font-size:14px;line-height:1.55}
+ol.gsteps li{margin:5px 0}
+.gpaste{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px;align-items:center}
+.welcome ol{padding-left:20px;color:var(--ink2)}
+.welcome li{margin:4px 0}
+/* forms */
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:650;color:var(--ink2)}
+input[type=text],input:not([type]),input[type=number],input[type=date],input[type=time],select,textarea{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink);width:100%;font-weight:400}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+input.tgl{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line2);position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0;padding:0;border:0}
+input.tgl::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+input.tgl:checked{background:var(--acc)}input.tgl:checked::after{transform:translateX(16px)}
+label.tg{flex-direction:row;align-items:center;gap:8px;font-weight:600;white-space:nowrap;font-size:13px}
+label.cbx{flex-direction:row;align-items:center;gap:7px;font-weight:600;font-size:13px;white-space:nowrap}
+label.cbx input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc)}
+.mback{position:fixed;inset:0;background:rgba(15,20,30,.42);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.modal{background:var(--card);border-radius:18px;width:min(1060px,100%);box-shadow:0 24px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;max-height:92vh}
+.mhead{display:flex;align-items:center;padding:18px 22px 6px}.mhead h2{margin:0;font-size:20px;flex:1;letter-spacing:-.01em}
+.mbody{padding:6px 22px 18px;overflow:auto}
+.mbody h3{font-size:15px;margin:20px 0 8px}
+.mfoot{display:flex;gap:8px;padding:14px 22px;border-top:1px solid var(--line);align-items:center}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fgrid .span3{grid-column:span 3}
+label.blk{margin-top:12px}
+.dhint{grid-column:1/-1;font-size:13px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px}
+.ctab{display:flex;flex-direction:column;gap:6px}
+.crow{display:grid;grid-template-columns:58px 1.2fr 1fr 1fr 1.35fr 1.2fr 30px;gap:8px;align-items:start}
+.chead span{font-size:11px;font-weight:650;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.ckeyin{text-align:center;font-weight:750!important}
+.fbsprev{font-size:11.5px;color:var(--mute);margin-top:3px}
+.fbsprev .bad{color:var(--bad)}
+.stab{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.srow{display:grid;grid-template-columns:72px 100px 84px 1fr 30px;gap:10px 12px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.srow .for{grid-column:1/-2}
+.srow .snotes{grid-column:1/-3}
+.for{display:flex;flex-direction:column;gap:5px}.for>span{font-size:12.5px;font-weight:650;color:var(--ink2)}
+details.pdet{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+details summary{cursor:pointer;font-weight:650;color:var(--ink2)}
+/* settings / protocol */
+.frow{display:flex;gap:24px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line)}
+.frow:first-of-type{border-top:0;padding-top:4px}
+.frow>div:first-child{flex:1;min-width:0}
+.frow p{margin:3px 0 0}
+.fval{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+.fval input[type=time],.fval select{width:auto}
+.fval input[type=number]{width:84px}
+.fval input:not([type]){width:200px}
+.pgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+.pgrid textarea{min-height:380px}
+.preview{border:1px solid var(--line);border-radius:12px;padding:4px 12px;max-height:430px;overflow:auto;background:var(--bg)}
+.pv{display:flex;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.pv:first-child{border-top:0}
+.pv .dpill{flex:none;min-width:48px;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;background:#1d2330;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:.2s;max-width:min(680px,92vw);z-index:60}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.bad{background:var(--bad)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* calendar tab */
+.calc .shd{margin-bottom:10px}
+.cnav{display:flex;gap:4px;align-items:center}
+.cnb{width:32px;height:30px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);font-size:19px;line-height:1;padding:0 0 2px;display:grid;place-items:center}
+.cnb:hover{border-color:var(--acc);color:var(--acc)}
+.wrng{font-weight:500;font-size:14px;color:var(--mute);margin-left:4px}
+.tlwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin-bottom:10px}
+.tl{--lw:104px;--cw:34px;display:grid;grid-template-columns:var(--lw) repeat(var(--n),var(--cw));grid-template-rows:20px 38px;grid-auto-rows:36px;width:max-content}
+.tl .lab{grid-column:1;position:sticky;left:0;z-index:3;background:var(--card);display:flex;flex-direction:column;justify-content:center;padding-right:8px;min-width:0;color:var(--ink);line-height:1.2;box-shadow:7px 0 7px -7px rgba(0,0,0,.18)}
+.tl a.lab:hover{text-decoration:none;color:var(--acc)}
+.tl .lab b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .lab small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .corner{grid-row:1/span 2}
+.tmh{grid-row:1;font-size:12px;font-weight:700;color:var(--ink2);border-left:1.5px solid var(--line2);white-space:nowrap;min-width:0}
+.tmh span{position:sticky;left:calc(var(--lw) + 4px);padding-left:6px;display:inline-block}
+.tdh{grid-row:2;text-align:center;font-size:10.5px;color:var(--mute);line-height:1.15;padding-top:3px;position:relative;z-index:1;font-weight:600}
+.tdh b{display:block;font-size:13px;color:var(--ink);font-weight:650;margin-top:1px;font-variant-numeric:tabular-nums}
+.tdh.today{color:var(--acc)}.tdh.today b{background:var(--acc);color:#fff;border-radius:999px;width:22px;height:22px;line-height:22px;margin:1px auto 0}
+.tbg{z-index:0;pointer-events:none}
+.tbg.we{background:color-mix(in srgb,var(--line) 55%,transparent)}
+.tbg.wk{border-left:1.5px solid var(--line2)}
+.tbg.td{background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.tc{margin:1px 1px;border-radius:4px;border:1px solid transparent;padding:3px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;position:relative;z-index:1;line-height:1.1}
+.tc.s0{border-radius:11px 4px 4px 11px}.tc.s1{border-radius:4px 11px 11px 4px}
+.tc i{display:flex;gap:2px;height:7px;align-items:center}
+.tc.past{opacity:.5}.tc.past.ok{opacity:.75}
+.tc.ok::after,.tc.miss::after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:var(--ok)}
+.tc.miss::after{background:var(--bad);opacity:.75}
+.tc.today{outline:2.5px solid var(--acc);outline-offset:0;opacity:1;z-index:2}
+/* experiment colours: each experiment its own hue (--h); the shade marks the kind of day */
+:is(.tc,.mc,.lg).klite{background:hsl(var(--h) 70% 91%);border-color:hsl(var(--h) 45% 80%)!important;color:hsl(var(--h) 55% 24%)}
+:is(.tc,.mc,.lg).kmid{background:hsl(var(--h) 62% 81%);border-color:hsl(var(--h) 45% 68%)!important;color:hsl(var(--h) 60% 19%)}
+:is(.tc,.mc,.lg).kdark{background:hsl(var(--h) 52% 40%);border-color:hsl(var(--h) 52% 33%)!important;color:#fff}
+:is(.tc,.mc,.lg).k0{background:hsl(var(--h) 62% 23%);border-color:hsl(var(--h) 62% 16%)!important;color:#fff}
+:is(.tc,.mc,.lg).kind{background:#f8e9a6;border-color:#e2cb6c!important;color:#6a540f}
+:is(.tc,.mc,.lg).kfix{background:var(--fix);border-color:#b53030!important;color:#fff}
+.kfix .mfx{background:#fff}.kdark .mph,.k0 .mph{background:#fff}
+.edot{display:inline-block;width:10px;height:10px;border-radius:50%;background:hsl(var(--h) 52% 40%);flex:none}
+.tl .lab{border-left:4px solid hsl(var(--h) 52% 40%);padding-left:6px}.tl .corner{border-left-color:transparent}
+@media (prefers-color-scheme:dark){
+  :is(.tc,.mc,.lg).klite{background:hsl(var(--h) 30% 22%);border-color:hsl(var(--h) 30% 30%)!important;color:hsl(var(--h) 60% 86%)}
+  :is(.tc,.mc,.lg).kmid{background:hsl(var(--h) 36% 31%);border-color:hsl(var(--h) 36% 40%)!important;color:hsl(var(--h) 60% 92%)}
+  :is(.tc,.mc,.lg).kdark{background:hsl(var(--h) 50% 47%)}:is(.tc,.mc,.lg).k0{background:hsl(var(--h) 65% 62%);border-color:hsl(var(--h) 65% 70%)!important;color:#0d1117}
+  .k0 .mph{background:#0d1117}:is(.tc,.mc,.lg).kind{background:#5a4c1c;border-color:#7a6828!important;color:#f6e6a6}}
+.tc:hover{filter:brightness(.94)}
+.shd + .wrow{border-top:0}
+.wrow{padding:9px 8px}
+.wrow.today{background:color-mix(in srgb,var(--acc2) 60%,transparent);border-radius:12px;border-top-color:transparent}
+.wrow.today + .wrow{border-top-color:transparent}
+.wrow.sel{box-shadow:inset 3px 0 0 var(--acc)}
+.wrow.flash{animation:flash 1.8s}
+.wsh{color:var(--ink2)}.wsh.none{color:var(--mute)}
+.wc{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.wc.ok{color:var(--ok);font-weight:700}.wc.miss{color:var(--bad);font-weight:700}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mdh{font-size:11.5px;font-weight:650;color:var(--mute);text-align:center;padding:0 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.mday{background:var(--bg);border:1px solid transparent;border-radius:9px;min-height:88px;padding:4px 4px 5px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;color:var(--ink);min-width:0}
+.mday.we{background:color-mix(in srgb,var(--line) 60%,var(--bg))}
+.mday.out{opacity:.45}
+.mday.insel{border-color:var(--line2)}
+.mday.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.mday:hover{border-color:var(--acc)}
+.mnum{font-size:12.5px;font-weight:650;color:var(--ink2);padding:0 4px;align-self:flex-start;font-variant-numeric:tabular-nums;line-height:20px}
+.mday.today .mnum{background:var(--acc);color:#fff;border-radius:999px;padding:0 7px}
+.mc{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;border:1px solid var(--line2);border-radius:6px;padding:0 5px;white-space:nowrap;overflow:hidden;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.55}
+.mc b{font-weight:750}.mc .ls{display:none}
+.mc.past{opacity:.6}
+.mc .mph{width:6px;height:6px;margin-left:auto}
+@media (max-width:600px){.calc{padding:14px 12px}.tl{--lw:64px}.tl .lab b{font-size:13px}
+  .mgrid{gap:2px}.mday{min-height:62px;padding:3px 2px;border-radius:7px}.mnum{font-size:12px;padding:0 3px}.mday.today .mnum{padding:0 5px}
+  .mc{font-size:10px;padding:0 2px;gap:2px;border-radius:4px;justify-content:center}.mc .lf,.mc .mph{display:none}.mc .ls{display:inline}.mdh{font-size:10px;letter-spacing:0}
+  .wrow .adate{width:92px}.wrow{gap:10px;padding:9px 4px}}
+@media (max-width:820px){.hin,main{padding-left:14px;padding-right:14px}.hright{margin-left:0}.thead{flex-wrap:wrap}.crow{grid-template-columns:50px 1fr 1fr}.chead{display:none!important}
+  .fgrid{grid-template-columns:1fr 1fr}.fgrid .span3{grid-column:1/-1}.srow{grid-template-columns:1fr 1fr}.pgrid{grid-template-columns:1fr}.frow{flex-direction:column}.fval{max-width:none;justify-content:flex-start}
+  .dayrow{flex-direction:column;gap:8px}.dleft{flex-direction:row;align-items:center;width:auto}.elist th:nth-child(4),.elist td:nth-child(4){display:none}}
+/* iPhone app */
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+button,label,a{touch-action:manipulation}
+input:not([type=checkbox]),select,textarea,textarea.note{font-size:16px!important}
+header{padding-top:env(safe-area-inset-top)}
+.hin{padding:8px 14px;gap:10px;flex-wrap:nowrap}.hright{margin-left:auto}.brand b{font-size:16px}.brand span{font-size:12px}#newbtn{padding:8px 13px;font-size:14.5px;white-space:nowrap}
+main{padding:16px 12px calc(92px + env(safe-area-inset-bottom));gap:14px}
+.card{padding:16px 14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;padding:6px max(6px,calc(50vw - 300px)) calc(5px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--line)}
+nav button{flex:1 1 0;min-width:0;padding:4px 0 2px;font-size:11px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:23px;height:23px;stroke-width:1.8}
+nav button.on{background:none;box-shadow:none;color:var(--acc)}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+.cb{min-width:30px;min-height:30px}.chip,.step{padding:6px 13px;font-size:14px}.micb{height:40px;padding:0 13px}
+.vup{border-radius:10px}
+.vup input,.card .fval input[type=number]{width:84px}
+.frow{gap:8px}.inst{border-color:var(--acc);background:var(--acc2)}.inst p{margin:0 0 6px}
+.mback{padding:calc(8px + env(safe-area-inset-top)) 8px 8px}.modal{max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.mhead{padding:14px 14px 6px}.mbody{padding:6px 14px 16px}.mfoot{padding:12px 14px}
+.vxl{display:none}.vxs{display:inline}
+@media (max-width:600px){
+  .elist,.elist tbody{display:block}.elist thead{display:none}
+  .elist tr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:12px 2px;border-top:1px solid var(--line)}.elist tr:first-child{border-top:0}
+  .elist td{display:block!important;border:0!important;padding:0!important;font-size:13.5px}.elist td:first-child{flex-basis:100%;font-size:15.5px}
+  .elist td:nth-child(2)::before{content:"D0 ";color:var(--mute)}.elist td:nth-child(6)::before{content:"Next imaging ";color:var(--mute)}
+  .ctable,.ctable tbody{display:block}.ctable thead{display:none}.ctable tr{display:grid;grid-template-columns:34px 1fr;padding:8px 0;border-top:1px solid var(--line)}
+  .ctable td{display:block;border:0!important;padding:1px 0!important;grid-column:2}.ctable td:first-child{grid-column:1;grid-row:1/span 5}
+  .ctable td:nth-child(2){font-weight:650}.ctable td:nth-child(3)::before{content:"Cell line: ";color:var(--mute)}.ctable td:nth-child(4)::before{content:"Naive: ";color:var(--mute)}.ctable td:nth-child(5)::before{content:"FBS: ";color:var(--mute)}
+  .crow{padding:10px 0;border-top:1px solid var(--line)}.wgrid{grid-template-columns:1fr;gap:4px}.wgrid label{padding-top:8px}
+}
+</style></head>
+<body>
+<header><div class="hin">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="bgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16a6b3"/><stop offset="1" stop-color="#0a6c77"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#bgr)"/><circle cx="14" cy="15.5" r="5.2" fill="#43d1dc" stroke="#fff" stroke-width="1.3"/><circle cx="22.6" cy="14" r="4.4" fill="#f2c443" stroke="#fff" stroke-width="1.3"/><circle cx="18.6" cy="22.6" r="5" fill="#43d1dc" stroke="#fff" stroke-width="1.3"/></svg>
+    <div><b>Aggregation Tracker</b><span id="hdate"></span></div></div>
+  <div class="hright"><button class="primary" data-act="new" id="newbtn"></button></div>
+</div></header>
+<nav><button data-act="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Today</button><button data-act="tab" data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button><button data-act="tab" data-tab="exps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/></svg>Experiments</button><button data-act="tab" data-tab="protocol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Protocol</button><button data-act="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></nav>
+<main id="main"><div class="card muted">Loading…</div></main>
+<div id="modal"></div>
+<div id="voice"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const sv = p => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  check: sv('<path d="M20 6 9 17l-5-5"/>'), plus: sv('<path d="M12 5v14M5 12h14"/>'),
+  cal: sv('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  note: sv('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'),
+  slides: sv('<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'),
+  folder: sv('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>'),
+  edit: sv('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'), back: sv('<path d="m15 18-6-6 6-6"/>'),
+  camera: sv('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'),
+  flask: sv('<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/>'),
+  dot: sv('<circle cx="12" cy="12" r="3"/>'),
+  upload: sv('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'),
+  mic: sv('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/>'),
+};
+let S = null, draft = null;
+const REMOTE = true;
+const V = {tab: 'today', exp: null, cal: {}};
+
+// ---------------------------------------------------------------- dates
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DOWL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const pd = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const isoOf = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const addDays = (iso, n) => { const x = pd(iso); x.setDate(x.getDate() + n); return isoOf(x); };
+function fmt(iso, yr) { if (!iso) return ''; const x = pd(iso); let s = `${DOW[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]}`; if (yr || x.getFullYear() !== pd(S.today).getFullYear()) s += ` ${x.getFullYear()}`; return s; }
+const longDate = iso => { const x = pd(iso); return `${DOWL[x.getDay()]} ${x.getDate()} ${MONL[x.getMonth()]} ${x.getFullYear()}`; };
+const DL = d => d < 0 ? `D−${-d}` : `D${d}`;
+const exp = uid => S.experiments.find(e => e.uid === uid);
+const condTitle = (e, k) => { const c = e.conditions.find(c => c.key === k); return c && c.name ? `${k} · ${c.name}` : k; };
+const codeOf = (no, d0) => { no = String(no || '').trim(); return (/^\d+$/.test(no) ? `Exp${no}` : (no.replace(/[^A-Za-z0-9.-]+/g, '') || 'Exp')) + '_' + d0; };
+
+// ---------------------------------------------------------------- server
+// ---------------------------------------------------------------- engine
+// Everything the Mac tracker's server does (protocol → day-by-day schedule, ticks, notes), done on the phone.
+// The data is one object in this app's own storage, in the same format as the Mac's tracker.json.
+const DKEY = 'aggtracker-data', BKEY = 'aggtracker-backup-', LASTB = 'aggtracker-last-backup';
+const DEFAULT_PROTOCOL = `# One task per line:   days | task
+#   days:   D-3    D0    D1..D2    D3..end    D8+    D8,D10,D12        (end = last day of the experiment)
+#   {fbs}   becomes each condition's FBS % on that day
+#   [each]  at the end = tick it separately for every condition
+D-3 | Split cells
+D-3 | Start induction
+D0 | Aggregate the cells
+D1..D2 | Media change
+D3 | Move aggregates to the shaker
+D3+ | Media change: medium + {fbs} FBS
+D8+ | Microscope images [each]
+`;
+const DEFAULT_DOWNSTREAM = `# One line per kind of analysis:   name: step | step | step
+IF staining: Permeabilize + block | Primary antibodies | Secondary antibodies | Imaging
+H&E: Embedding | Sectioning | H&E staining | Imaging
+micro-CT: Contrast staining | Scan | Analysis
+Dissection: Dissection | Imaging
+`;
+const DEFAULT_SETTINGS = {induction_days: 3, end_day: 16};
+const PHOTO_RE = /\b(images?|imaging|photos?|pictures?|brightfield)\b/i;
+const todayIso = () => isoOf(new Date());
+const nowStr = () => { const x = new Date(); return `${isoOf(x)} ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`; };
+const newId = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b & 15).toString(16)).join('');
+
+function sha1hex(str) {                            // task ids are the same as the Mac's, so ticks carry over
+  const b = [...unescape(encodeURIComponent(str))].map(c => c.charCodeAt(0)), len = b.length * 8;
+  b.push(128); while (b.length % 64 !== 56) b.push(0);
+  for (let i = 7; i >= 0; i--) b.push(Math.floor(len / 2 ** (8 * i)) & 255);
+  let h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0];
+  const rol = (x, n) => (x << n) | (x >>> (32 - n));
+  for (let o = 0; o < b.length; o += 64) {
+    const w = []; for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];
+    for (let i = 16; i < 80; i++) w[i] = rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+    let [a, c, d, e, f] = h;
+    for (let i = 0; i < 80; i++) {
+      const [k, g] = i < 20 ? [0x5a827999, (c & d) | (~c & e)] : i < 40 ? [0x6ed9eba1, c ^ d ^ e] : i < 60 ? [0x8f1bbcdc, (c & d) | (c & e) | (d & e)] : [0xca62c1d6, c ^ d ^ e];
+      const t = (rol(a, 5) + g + f + k + w[i]) | 0; f = e; e = d; d = rol(c, 30); c = a; a = t;
+    }
+    h = [h[0] + a, h[1] + c, h[2] + d, h[3] + e, h[4] + f].map(x => x | 0);
+  }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+function normalizeExp(e) {
+  const def = {title: '', aim: '', induction_days: 3, end_day: 16, stops: [], protocol: DEFAULT_PROTOCOL, checks: {}, notes: {}, writeup: {}, archived: false};
+  if (!e.uid) e.uid = newId(8);
+  for (const k in def) if (e[k] === undefined || e[k] === null) e[k] = JSON.parse(JSON.stringify(def[k]));
+  if (!e.conditions) e.conditions = [{key: 'A', name: '', line: '', naive: '', fbs: '', notes: ''}];
+  for (const s of e.stops) { s.progress = s.progress || {}; s.purpose = s.purpose || []; }
+  return e;
+}
+function fillData(d) {
+  if (d.version === undefined) d.version = 1;
+  d.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings);
+  if (d.protocol === undefined) d.protocol = DEFAULT_PROTOCOL;
+  if (d.downstream === undefined) d.downstream = DEFAULT_DOWNSTREAM;
+  d.experiments = (d.experiments || []).map(normalizeExp);
+  d.deleted = d.deleted || [];
+  return d;
+}
+function loadData() {
+  const raw = localStorage.getItem(DKEY);
+  if (!raw) return fillData({});
+  try { return fillData(JSON.parse(raw)); }
+  catch (_) { throw new Error('The saved data can’t be read. Restore your last backup in Settings.'); }
+}
+function saveData(d) {
+  try {
+    const old = localStorage.getItem(DKEY), key = BKEY + todayIso();
+    if (old && !localStorage.getItem(key)) {       // the first change of each day keeps a copy of how it was
+      try {
+        localStorage.setItem(key, old);
+        Object.keys(localStorage).filter(k => k.startsWith(BKEY)).sort().slice(0, -5).forEach(k => localStorage.removeItem(k));
+      } catch (_) { Object.keys(localStorage).filter(k => k.startsWith(BKEY)).forEach(k => localStorage.removeItem(k)); }
+    }
+    localStorage.setItem(DKEY, JSON.stringify(d));
+  } catch (_) { throw new Error('Not saved: this phone’s storage for the app is full or blocked. Make a backup in Settings.'); }
+}
+
+// protocol
+function dayTok(tok, end) {
+  tok = tok.trim().replace('−', '-');
+  if (/^(end|last)$/i.test(tok)) return end;
+  const m = tok.match(/^[Dd]?\s*(-?\d+)$/);
+  if (!m) throw new Error(`can't read the day “${tok}” (write e.g. D3, D-3, D3..end or D8+)`);
+  return +m[1];
+}
+function parseDays(spec, end, emptyOk) {
+  const days = new Set();
+  for (let part of spec.split(/[,;]/)) {
+    part = part.trim(); if (!part) continue;
+    let a, b;
+    if (part.endsWith('+')) { a = dayTok(part.slice(0, -1), end); b = end; }
+    else if (part.includes('..')) { const i = part.indexOf('..'); a = dayTok(part.slice(0, i), end); b = dayTok(part.slice(i + 2), end); }
+    else a = b = dayTok(part, end);
+    a = Math.max(a, -100); b = Math.min(b, 200);
+    for (let d = a; d <= b; d++) days.add(d);
+  }
+  if (!days.size && !emptyOk) throw new Error('no days given');
+  return days;
+}
+function parseProtocol(text) {
+  const rules = [], errors = [], seen = {};
+  (text || '').split(/\r?\n/).forEach((line, i) => {
+    const s = line.trim(), n = i + 1;
+    if (!s || s.startsWith('#')) return;
+    const p = s.indexOf('|');
+    if (p < 0) { errors.push(`Protocol line ${n}: write it as “days | task”`); return; }
+    const spec = s.slice(0, p).trim(); let task = s.slice(p + 1).trim(), each = false;
+    const m = task.match(/\s*\[(each|each condition|per condition)\]\s*$/i);
+    if (m) { each = true; task = task.slice(0, m.index).trim(); }
+    if (!task) { errors.push(`Protocol line ${n}: the task is empty`); return; }
+    try { parseDays(spec, 60); } catch (x) { errors.push(`Protocol line ${n}: ${x.message}`); return; }
+    const rid = 'r' + sha1hex(task.toLowerCase()).slice(0, 8), k = seen[rid] || 0;
+    seen[rid] = k + 1;
+    rules.push({id: rid + (k ? '_' + k : ''), spec, text: task, each, photo: PHOTO_RE.test(task)});
+  });
+  return [rules, errors];
+}
+const fbsAt = (steps, d) => { let v = null; for (const [day, p] of steps) if (day <= d) v = p; return v; };
+const pctTxt = v => v === null ? '?' : v + '%';
+function downstreamTypes(text) {
+  const out = {};
+  for (const line of (text || '').split(/\r?\n/)) {
+    const s = line.trim(), i = s.indexOf(':');
+    if (!s || s.startsWith('#') || i < 0) continue;
+    out[s.slice(0, i).trim()] = s.slice(i + 1).split('|').map(x => x.trim()).filter(Boolean);
+  }
+  return out;
+}
+const condNameOf = (key, conds) => { const c = conds.find(c => c.key === key); return c && c.name ? `${key} · ${c.name}` : key; };
+function shortItems(items) {
+  const out = [];
+  for (const it of items) {
+    const low = it.text.toLowerCase();
+    const tok = it.stop ? `FIX ${it.who || ''}`.trim() : it.photo ? 'images' : /^(media change|medium)/.test(low) ? 'media' : low.includes('shaker') ? 'to shaker'
+      : low.startsWith('aggregate') || low.includes('aggregation') ? 'AGGREGATION' : low.includes('split') ? 'split cells' : low.includes('induction') ? 'induction' : it.text.split(/\s+/).slice(0, 3).join(' ');
+    if (!out.includes(tok)) out.push(tok);
+  }
+  return out.join(' + ');
+}
+
+function buildExp(e, tmpl, t) {                    // everything the page needs about one experiment
+  const end = +e.end_day, ind = +e.induction_days, conds = e.conditions, fbs = {};
+  const [rules, errors] = parseProtocol(e.protocol);
+  for (const c of conds) { try { fbs[c.key] = parseFbs(c.fbs); } catch (x) { errors.push(`Condition ${c.key}: ${x.message}`); fbs[c.key] = []; } }
+  const cend = {}; for (const c of conds) cend[c.key] = end;
+  for (const s of e.stops) if (s.ends) for (const k of (s.cond === 'all' ? Object.keys(cend) : [s.cond])) if (k in cend) cend[k] = Math.min(cend[k], +s.day);
+  const ends = Object.values(cend), last = ends.length ? Math.max(...ends) : end;
+  const ruled = rules.map(r => [r, parseDays(r.spec, end, true)]), days = [];
+  let phase = 'induction';
+  for (let d = -ind; d <= last; d++) {
+    const active = conds.filter(c => d <= cend[c.key]), ck = e.checks[d] || {}, items = [];
+    let serum = false;
+    for (const [r, ds] of ruled) {
+      if (!ds.has(d)) continue;
+      let txt = r.text;
+      if (/fbs/i.test(txt)) serum = true;
+      if (txt.includes('{fbs}')) {
+        const vals = active.map(c => [c.key, fbsAt(fbs[c.key], d)]);
+        const f = new Set(vals.map(v => v[1])).size <= 1 ? (vals.length ? pctTxt(vals[0][1]) : '?') : '(' + vals.map(([k, v]) => `${k} ${pctTxt(v)}`).join(' · ') + ')';
+        txt = txt.split('{fbs}').join(f);
+      }
+      if (d >= 0 && active.length > 0 && active.length < conds.length && (r.each || r.text.includes('{fbs}'))) txt += ` (${active.map(c => c.key).join(', ')} only)`;
+      const it = {id: r.id, text: txt, photo: r.photo};
+      if (r.each && active.length > 1) it.conds = active.map(c => c.key);
+      items.push(it);
+    }
+    for (const s of e.stops) if (+s.day === d) {
+      const who = s.cond;
+      let txt = `Fix — ${who === 'all' ? 'all conditions' : condNameOf(who, conds)}`;
+      if (s.n) txt += `, n = ${s.n}`;
+      if (s.purpose.length) txt += ' → ' + s.purpose.join(', ');
+      if (s.ends) txt += ' (last day)';
+      items.push({id: 'stop-' + s.id, text: txt, stop: true, who, photo: false});
+    }
+    let done = 0;
+    for (const it of items) {
+      if (it.conds) { it.done_conds = it.conds.filter(k => `${it.id}:${k}` in ck); it.done = it.done_conds.length === it.conds.length; }
+      else { it.done = it.id in ck; it.at = ck[it.id] || null; }
+      done += it.done ? 1 : 0;
+    }
+    if (d >= 0) phase = serum ? 'late' : phase === 'induction' ? 'early' : phase;
+    const date = addDays(e.d0, d);
+    days.push({day: d, label: DL(d), date, items, phase, photo: items.some(i => i.photo), stop: items.some(i => i.stop), done, total: items.length,
+      note: e.notes[d] || '', short: shortItems(items), when: date < t ? 'past' : date === t ? 'today' : 'future'});
+  }
+  const stops_view = e.stops.slice().sort((a, b) => a.day - b.day).map(s => ({...s, label: DL(+s.day), date: addDays(e.d0, +s.day),
+    who: s.cond === 'all' ? 'All conditions' : condNameOf(s.cond, conds), fixed: ('stop-' + s.id) in (e.checks[s.day] || {}),
+    analyses: s.purpose.map(p => ({type: p, steps: (tmpl[p] && tmpl[p].length ? tmpl[p] : ['Done']).map(st => ({name: st, done: (s.progress[p] || {})[st] || null}))}))}));
+  const start = addDays(e.d0, -ind), stop = addDays(e.d0, last), no = String(e.exp_no).trim(), num = /^\d+$/.test(no);
+  return {code: codeOf(no, e.d0), label: num ? `Exp ${no}` : no, schedule: days, errors, status: e.archived ? 'archived' : t < start ? 'planned' : t > stop ? 'finished' : 'running',
+    day: between(e.d0, t), last_day: last, start, end: stop, cond_end: cend, fbs_steps: fbs, stops_view};
+}
+function makeState(d) {
+  const t = todayIso(), tmpl = downstreamTypes(d.downstream);
+  const experiments = d.experiments.map(e => ({...e, ...buildExp(e, tmpl, t)})).sort((a, b) => b.d0.localeCompare(a.d0));
+  const sample = normalizeExp({uid: 'sample', exp_no: '0', d0: t, protocol: d.protocol, induction_days: d.settings.induction_days, end_day: d.settings.end_day, conditions: [{key: 'A', name: '', fbs: 'D3 10, D5 20'}]});
+  const prev = buildExp(sample, {}, t);
+  return {today: t, settings: d.settings, protocol: d.protocol, default_protocol: DEFAULT_PROTOCOL, downstream: d.downstream, default_downstream: DEFAULT_DOWNSTREAM,
+    types: Object.keys(tmpl), experiments, preview: {days: prev.schedule.map(x => ({label: x.label, items: x.items.map(i => i.text)})), errors: prev.errors},
+    deleted: d.deleted.map((e, i) => ({i, label: /^\d+$/.test(String(e.exp_no)) ? 'Exp ' + e.exp_no : String(e.exp_no), title: e.title || '', d0: e.d0, when: e.deleted || ''}))};
+}
+
+// changes
+const findExp = (d, uid) => { const e = d.experiments.find(e => e.uid === uid); if (!e) throw new Error('That experiment no longer exists.'); return e; };
+function wholeNumber(v, dflt) { const n = v === '' || v === undefined || v === null ? dflt : Number(v); return Number.isInteger(n) ? n : NaN; }
+function validIso(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && isoOf(pd(s)) === s; }
+function saveExperiment(d, p) {
+  const no = String(p.exp_no ?? '').trim(), txt = v => String(v ?? '').trim();
+  if (!no) throw new Error('Give the experiment a number.');
+  if (!validIso(p.d0)) throw new Error('Pick the aggregation day (D0).');
+  const ind = wholeNumber(p.induction_days, 0), end = wholeNumber(p.end_day, 16);
+  if (!(ind >= 0 && ind <= 14)) throw new Error('Induction days should be between 0 and 14.');
+  if (!(end >= 1 && end <= 60)) throw new Error('The last day should be between D1 and D60.');
+  const conds = [], keys = [];
+  (p.conditions || []).forEach((c, i) => {
+    const key = String(c.key || '').replace(/\s+/g, '') || String.fromCharCode(65 + i);
+    if (keys.includes(key)) throw new Error(`Two conditions are called ${key}.`);
+    try { parseFbs(c.fbs); } catch (x) { throw new Error(`Condition ${key}: ${x.message}`); }
+    keys.push(key);
+    conds.push({name: txt(c.name), line: txt(c.line), naive: txt(c.naive), fbs: txt(c.fbs), notes: txt(c.notes), key});
+  });
+  if (!conds.length) throw new Error('Add at least one condition.');
+  const protocol = p.protocol || d.protocol, errs = parseProtocol(protocol)[1];
+  if (errs.length) throw new Error(errs[0]);
+  const old = d.experiments.find(e => e.uid === p.uid), oldStops = {};
+  for (const s of (old ? old.stops : [])) oldStops[s.id] = s;
+  const stops = (p.stops || []).map(s => {
+    const day = wholeNumber(s.day, NaN);
+    if (Number.isNaN(day)) throw new Error('Every stop needs a day.');
+    if (day < 0 || day > end) throw new Error(`The stop on ${DL(day)} is outside D0–D${end}.`);
+    const cond = s.cond || 'all';
+    if (cond !== 'all' && !keys.includes(cond)) throw new Error(`A stop is for condition ${cond}, which doesn't exist.`);
+    const id = s.id || newId(6);
+    return {id, day, cond, n: txt(s.n), purpose: (s.purpose || []).map(String), ends: !!s.ends, notes: txt(s.notes), progress: (oldStops[id] || {}).progress || {}};
+  });
+  if (d.experiments.some(e => e.uid !== p.uid && String(e.exp_no).trim() === no && e.d0 === p.d0)) throw new Error(`Experiment ${no} with D0 ${p.d0} already exists.`);
+  const fields = {exp_no: no, title: txt(p.title), aim: txt(p.aim), d0: p.d0, induction_days: ind, end_day: end, conditions: conds, stops, protocol};
+  if (old) { Object.assign(old, fields); return {uid: old.uid}; }
+  const e = normalizeExp({...fields, created: nowStr()});
+  d.experiments.push(e);
+  return {uid: e.uid};
+}
+const setOrDrop = (o, k, text) => { const t = String(text || '').trimEnd(); if (t) o[k] = t; else delete o[k]; };
+const CHANGES = {
+  '/api/experiment': saveExperiment,
+  '/api/check': (d, p) => {
+    const e = findExp(d, p.uid), ck = e.checks[p.day] = e.checks[p.day] || {};
+    for (const k of p.conds ? p.conds.map(c => `${p.item}:${c}`) : [p.item + (p.cond ? ':' + p.cond : '')]) { if (!p.done) delete ck[k]; else if (!(k in ck)) ck[k] = nowStr(); }
+  },
+  '/api/note': (d, p) => setOrDrop(findExp(d, p.uid).notes, p.day, p.text),
+  '/api/writeup': (d, p) => setOrDrop(findExp(d, p.uid).writeup, p.key, p.text),
+  '/api/progress': (d, p) => {
+    const s = findExp(d, p.uid).stops.find(s => s.id === p.stop), st = s.progress[p.type] = s.progress[p.type] || {};
+    if (p.done) st[p.step] = todayIso(); else delete st[p.step];
+  },
+  '/api/archive': (d, p) => { findExp(d, p.uid).archived = !!p.archived; },
+  '/api/delete': (d, p) => { const e = findExp(d, p.uid); d.experiments.splice(d.experiments.indexOf(e), 1); d.deleted.push({...e, deleted: nowStr()}); },
+  '/api/undelete': (d, p) => { const [e] = d.deleted.splice(p.i, 1); if (e) { delete e.deleted; d.experiments.push(e); } },
+  '/api/settings': (d, p) => {
+    for (const [k, lo, hi, name] of [['induction_days', 0, 14, 'Induction days'], ['end_day', 1, 60, 'The last day']]) if (p.settings && k in p.settings) {
+      const n = wholeNumber(p.settings[k], NaN);
+      if (!(n >= lo && n <= hi)) throw new Error(`${name} should be between ${lo} and ${hi}.`);
+      d.settings[k] = n;
+    }
+    if ('protocol' in p) { const errs = parseProtocol(p.protocol)[1]; if (errs.length) throw new Error(errs[0]); d.protocol = p.protocol; }
+    if ('downstream' in p) d.downstream = p.downstream;
+  },
+};
+async function api(path, body) {                   // same calls as the Mac page makes to its server
+  if (path === '/api/state') return makeState(loadData());
+  const fn = CHANGES[path];
+  if (!fn) throw new Error('This is only in the Mac app.');
+  const d = loadData(), extra = fn(d, body || {}) || {}, state = makeState(d);
+  saveData(d);
+  return {state, ...extra};
+}
+function checkBackup(text) {                       // a backup from this app, or the Mac's tracker.json
+  let d; try { d = JSON.parse(text); } catch (_) { throw new Error('That file isn’t a tracker backup.'); }
+  if (!d || typeof d !== 'object' || !Array.isArray(d.experiments)) throw new Error('That file isn’t a tracker backup.');
+  const bad = () => { throw new Error('An experiment in that file is damaged, so nothing was changed.'); };
+  const okId = s => typeof s === 'string' && /^[\w-]{1,40}$/.test(s);
+  fillData(d);
+  for (const e of d.experiments.concat(d.deleted)) {
+    normalizeExp(e);
+    if (!okId(e.uid) || !validIso(e.d0) || !(+e.end_day >= 1 && +e.end_day <= 60) || !(+e.induction_days >= 0 && +e.induction_days <= 14)) bad();
+    if (!Array.isArray(e.conditions) || !Array.isArray(e.stops) || !e.stops.every(s => okId(s.id) && Number.isInteger(+s.day))) bad();
+  }
+  try { makeState(d); } catch (_) { bad(); }
+  return d;
+}
+async function act(path, body) {
+  const j = await api(path, body);
+  if (j.state) { S = j.state; render(); }
+  return j;
+}
+async function refresh() {
+  try { S = await api('/api/state'); render(); }
+  catch (e) { toast(e.message, 'bad'); }
+}
+function toast(msg, kind) { const t = $('#toast'); t.textContent = msg; t.className = 'show ' + (kind || ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', kind === 'bad' ? 7000 : 2600); }
+
+// ---------------------------------------------------------------- routing
+function readHash() {
+  const [tab, uid] = location.hash.slice(1).split('/');
+  const was = V.tab;
+  V.tab = ['today', 'cal', 'exps', 'protocol', 'settings'].includes(tab) ? tab : 'today';
+  if (V.tab === 'cal' && was !== 'cal') V.cal = {};          // opening the calendar starts at this week
+  V.exp = V.tab === 'exps' && uid ? uid : null;
+}
+function go(tab, uid) { const h = '#' + tab + (uid ? '/' + uid : ''); if (location.hash === h) { readHash(); render(); } else location.hash = h; }
+window.addEventListener('hashchange', () => { readHash(); render(); window.scrollTo(0, 0); });
+function jump(uid, day) {
+  if (!(V.tab === 'exps' && V.exp === uid)) { history.pushState(null, '', `#exps/${uid}`); V.tab = 'exps'; V.exp = uid; render(); }
+  const el = document.getElementById(`d-${uid}-${day}`);
+  if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+
+// ---------------------------------------------------------------- render
+function render() {
+  if (!S) return;
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === V.tab));
+  $('#hdate').textContent = longDate(S.today);
+  $('#newbtn').innerHTML = `${ICON.plus} ${REMOTE ? 'New' : 'New experiment'}`;
+  const tlw = $('#tlwrap');
+  V.tl = tlw && tlw.dataset.for === V.tab ? tlw.scrollLeft : null;   // keep the timeline where it was
+  let h;
+  if (V.tab === 'cal') h = pageCal();
+  else if (V.tab === 'exps') h = V.exp && exp(V.exp) ? pageExp(exp(V.exp)) : pageList();
+  else if (V.tab === 'protocol') h = pageProtocol();
+  else if (V.tab === 'settings') h = pageSettings();
+  else h = pageToday();
+  $('#main').innerHTML = h;
+  document.querySelectorAll('textarea.note').forEach(autosize);
+  calFit();
+  const run = S.experiments.filter(e => e.status === 'running');
+  document.title = run.length ? run.map(e => `${e.label} ${DL(e.day)}`).join(' · ') + ' — Aggregation Tracker' : 'Aggregation Tracker';
+}
+function autosize(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+
+function ring(x) {
+  if (!x || !x.total) return '';
+  const f = x.done / x.total, r = 18, c = 2 * Math.PI * r;
+  return `<div class="ring" title="${x.done} of ${x.total} done"><svg viewBox="0 0 46 46" width="50" height="50"><circle cx="23" cy="23" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="23" cy="23" r="${r}" fill="none" stroke="${f === 1 ? 'var(--ok)' : 'var(--acc)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 23 23)"/></svg><span>${x.done}/${x.total}</span></div>`;
+}
+const condChips = e => e.conditions.map(c => `<span class="cchip"><b>${esc(c.key)}</b>${c.name ? esc(c.name) : ''}</span>`).join('');
+
+function strip(e, big) {
+  return `<div class="strip${big ? ' big' : ''}">${e.schedule.map(x => {
+    const cls = ['sd', 'ph-' + x.phase, x.when];
+    if (x.total && x.done === x.total) cls.push('ok'); else if (x.when === 'past' && x.done < x.total) cls.push('miss');
+    const tip = `${x.label} · ${fmt(x.date)}${x.short ? ' — ' + x.short : ''}${x.total ? ` (${x.done}/${x.total} ticked)` : ''}`;
+    return `<button class="${cls.join(' ')}" data-act="jump" data-uid="${e.uid}" data-day="${x.day}" title="${esc(tip)}"><span>${x.label}</span>${big ? `<em>${pd(x.date).getDate()}</em>` : ''}<i>${x.photo ? '<b class="mph"></b>' : ''}${x.stop ? '<b class="mfx"></b>' : ''}</i></button>`;
+  }).join('')}</div>`;
+}
+const legend = () => `<div class="legend"><span><i class="lg ph-induction"></i>Induction</span><span><i class="lg ph-early"></i>Before FBS</span><span><i class="lg ph-late"></i>With FBS</span><span><b class="mph"></b>Imaging</span><span><b class="mfx"></b>Fix</span><span><i class="lg okb"></i>All ticked</span><span><i class="lg missb"></i>Not ticked</span></div>`;
+
+function itemHTML(e, x, it) {
+  const base = `data-uid="${e.uid}" data-day="${x.day}" data-item="${esc(it.id)}"`;
+  let chips = '';
+  if (it.conds) chips = `<div class="chips">${it.conds.map(k => { const on = it.done_conds.includes(k); return `<button class="chip${on ? ' on' : ''}" data-act="check" ${base} data-cond="${esc(k)}" data-on="${on ? 1 : 0}" title="${esc(condTitle(e, k))}">${on ? ICON.check : ''}${esc(k)}</button>`; }).join('')}</div>`;
+  const kind = it.stop ? 'stop' : it.photo ? 'photo' : '';
+  return `<div class="item${it.done ? ' done' : ''} ${kind}">
+    <button class="cb" data-act="check" ${base} data-on="${it.done ? 1 : 0}"${it.conds ? ` data-conds="${esc(JSON.stringify(it.conds))}"` : ''} aria-label="Tick: ${esc(it.text)}">${ICON.check}</button>
+    <div class="itxt">${kind === 'photo' ? ICON.camera : kind === 'stop' ? ICON.flask : ''}<span>${esc(it.text)}</span>${it.at ? `<small title="Ticked ${esc(it.at)}">${esc(it.at.slice(11))}</small>` : ''}</div>${chips}</div>`;
+}
+const noteHTML = (e, x) => `<div class="nwrap"><textarea class="note" rows="1" data-uid="${e.uid}" data-day="${x.day}" placeholder="Notes for ${x.label}…">${esc(x.note)}</textarea><button class="micb" data-act="voice" data-uid="${e.uid}" data-day="${x.day}" title="Speak a note for ${x.label}">${ICON.mic}<span>Speak</span></button></div>`;
+
+// ---------------------------------------------------------------- Today
+function pageToday() {
+  const live = S.experiments.filter(e => !e.archived);
+  const run = live.filter(e => e.status === 'running').sort((a, b) => a.d0.localeCompare(b.d0));
+  let title;
+  if (run.length === 1) title = `${esc(run[0].label)} is on <span class="dl">${DL(run[0].day)}</span>`;
+  else if (run.length) title = `${run.length} aggregations running`;
+  else title = 'No aggregation running today';
+  let h = `<div class="hero"><div class="eyebrow">${longDate(S.today)}</div><h1>${title}</h1>${run.length > 1 ? `<div class="runs">${run.map(e => `<a class="cchip" href="#exps/${e.uid}"><b>${esc(e.label)}</b>${DL(e.day)}</a>`).join('')}</div>` : ''}</div>`;
+  h += installHint();
+  if (!S.experiments.length) return h + welcome();
+  h += calTimeline(live.slice().sort((a, b) => a.start.localeCompare(b.start) || a.label.localeCompare(b.label)));
+  h += run.map(todayCard).join('');
+  h += upcoming(live) + downstreamOpen(live) + missed(run);
+  return h;
+}
+function welcome() {
+  return `<section class="card welcome"><h2>Start with your first experiment</h2>
+    <ol><li>Click <b>New experiment</b>, give it its number and the aggregation day (D0).</li>
+    <li>Add the conditions you are comparing (cell line, naive condition, FBS…), and any days you plan to fix samples.</li>
+    <li>The tracker lays out every day from the split (D−3) to the last day, with a checklist for each one.</li>
+    <li>The <b>Calendar</b> tab shows all your experiments side by side, this week and this month. <b>Share record</b> on an experiment sends it to Evernote.</li></ol>
+    <button class="primary" data-act="new">${ICON.plus} New experiment</button>
+    <p class="muted small" style="margin-bottom:0">Already using the tracker on your Mac? Bring everything over in <a href="#settings">Settings</a>.</p></section>`;
+}
+function todayCard(e) {
+  const x = e.schedule.find(s => s.date === S.today);
+  const tom = e.schedule.find(s => s.date === addDays(S.today, 1));
+  const items = x ? x.items : [];
+  return `<section class="card tcard"><div class="thead">
+      <div class="dbig ph-${x ? x.phase : 'late'}"><small>day</small><b>${DL(e.day)}</b></div>
+      <div class="tinfo"><div class="trow"><i class="edot" style="--h:${expHue(e)}"></i><a class="elabel" href="#exps/${e.uid}">${esc(e.label)}</a><span class="code">${esc(e.code)}</span></div>
+        ${e.title ? `<h3>${esc(e.title)}</h3>` : ''}<div class="sub">Aggregated ${fmt(e.d0)} · ${condChips(e)}</div></div>
+      ${ring(x)}</div>
+    ${strip(e)}
+    <div class="clist">${items.length ? items.map(it => itemHTML(e, x, it)).join('') : '<p class="muted">Nothing planned for today.</p>'}</div>
+    ${x ? noteHTML(e, x) : ''}
+    ${tom && tom.items.length ? `<div class="tomorrow"><span>Tomorrow · ${tom.label}</span>${esc(tom.short)}</div>` : ''}</section>`;
+}
+function upcoming(live) {
+  let rows = '';
+  for (let i = 1; i <= 7; i++) {
+    const dte = addDays(S.today, i), ent = [];
+    for (const e of live) {
+      const x = e.schedule.find(s => s.date === dte);
+      if (x && x.items.length) ent.push(`<a class="ag" href="#exps/${e.uid}"><b>${esc(e.label)}</b><span class="dpill ph-${x.phase}${x.stop ? ' fx' : ''}">${x.label}</span>${esc(x.short)}</a>`);
+    }
+    if (ent.length) rows += `<div class="arow"><div class="adate"><b>${i === 1 ? 'Tomorrow' : DOWL[pd(dte).getDay()]}</b><span>${fmt(dte)}</span></div><div class="aent">${ent.join('')}</div></div>`;
+  }
+  return rows ? `<section class="card"><h2>Next 7 days</h2>${rows}</section>` : '';
+}
+function stopHTML(e, s, withExp) {
+  const state = s.fixed ? '<span class="spill ok">fixed</span>' : s.date < S.today ? '<span class="spill late">not ticked</span>' : '<span class="spill">planned</span>';
+  return `<div class="stop"><div class="shead">${withExp ? `<a href="#exps/${e.uid}"><b>${esc(e.label)}</b></a>` : ''}<span class="dpill fx">${s.label}</span>${fmt(s.date)} — <b>${esc(s.who)}</b>${s.n ? `, n = ${esc(s.n)}` : ''} ${state}</div>
+    ${s.analyses.map(a => `<div class="an"><span class="atype">${esc(a.type)}</span><div class="steps">${a.steps.map(st => `<button class="step${st.done ? ' on' : ''}" data-act="prog" data-uid="${e.uid}" data-stop="${esc(s.id)}" data-type="${esc(a.type)}" data-step="${esc(st.name)}" data-on="${st.done ? 1 : 0}" title="${st.done ? 'Done on ' + fmt(st.done) : 'Click when done'}">${st.done ? ICON.check : ''}${esc(st.name)}</button>`).join('<span class="sarr">›</span>')}</div></div>`).join('')}
+    ${s.notes ? `<div class="snote">${esc(s.notes)}</div>` : ''}</div>`;
+}
+function downstreamOpen(live) {
+  let rows = '';
+  for (const e of live) for (const s of e.stops_view) {
+    if (!s.analyses.length || !(s.fixed || s.date <= S.today)) continue;
+    if (s.analyses.some(a => a.steps.some(st => !st.done))) rows += stopHTML(e, s, true);
+  }
+  return rows ? `<section class="card"><h2>Downstream in progress</h2>${rows}</section>` : '';
+}
+function missed(run) {
+  const rows = [];
+  for (const e of run) for (const x of e.schedule) if (x.when === 'past' && x.done < x.total)
+    rows.push(`<button class="mrow" data-act="jump" data-uid="${e.uid}" data-day="${x.day}"><b>${esc(e.label)}</b><span class="dpill ph-${x.phase}">${x.label}</span>${fmt(x.date)} — ${x.total - x.done} of ${x.total} not ticked</button>`);
+  return rows.length ? `<details class="card missed"><summary>${rows.length} earlier day${rows.length > 1 ? 's' : ''} with unticked tasks</summary>${rows.join('')}</details>` : '';
+}
+
+// ---------------------------------------------------------------- Calendar (weeks start on Sunday)
+const sunOf = iso => addDays(iso, -pd(iso).getDay());
+const between = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+const shortLabel = e => e.label.replace(/^Exp\s*/i, '');
+// Each experiment gets its own colour: picked from its number, so Exp 12 keeps its colour and neighbours differ.
+const HUES = [215, 135, 320, 185, 270, 95];   // next numbers get far-apart hues; no red (fix) or yellow (induction)
+const expHue = e => { const m = /\d+/.exec(e.label || ''); const k = m ? +m[0] : [...e.uid].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0); return HUES[k % HUES.length]; };
+const dayKind = x => x.stop ? 'kfix' : x.phase === 'induction' || x.day < 0 ? 'kind' : x.day === 0 ? 'k0' : x.day === 3 || x.day === 8 ? 'kdark' : x.day > 8 ? 'kmid' : 'klite';
+const calLegend = () => `<div class="legend" style="--h:215"><span>Each experiment has its own colour:</span><span><i class="lg kind"></i>D−3 to D−1</span><span><i class="lg k0"></i>D0 aggregation</span><span><i class="lg klite"></i>D1–D7</span><span><i class="lg kdark"></i>D3 transfer, D8</span><span><i class="lg kmid"></i>D9 on</span><span><i class="lg kfix"></i>Fix</span><span><b class="mph"></b>Imaging</span><span><i class="lg klite nt" style="position:relative;width:18px;height:14px"></i>Has a note</span><span><i class="lg okb"></i>All ticked</span><span><i class="lg missb"></i>Not ticked</span></div>`;
+function pageCal() {
+  const C = V.cal; if (!C.sel) C.sel = S.today; if (!C.mon) C.mon = C.sel.slice(0, 7);
+  const live = S.experiments.filter(e => !e.archived).sort((a, b) => a.start.localeCompare(b.start) || a.label.localeCompare(b.label));
+  const h = `<div class="phead"><h1>Calendar</h1></div>`;
+  if (!S.experiments.length) return h + welcome();
+  const by = {};                                   // date -> [[experiment, day]]
+  for (const e of live) for (const x of e.schedule) (by[x.date] = by[x.date] || []).push([e, x]);
+  return h + calTimeline(live) + calWeek(by) + calMonth(by);
+}
+function calTimeline(live) {
+  const ws = sunOf(S.today), cut0 = addDays(ws, -28), cut1 = addDays(ws, 7 * 16 - 1);
+  const rows = live.filter(e => e.end >= cut0 && e.start <= cut1);
+  if (!rows.length) return `<section class="card calc"><h2>All experiments</h2><p class="muted">No experiment in the weeks around today.</p></section>`;
+  let lo = ws, hi = addDays(ws, 34);              // room to put this Sunday at the left edge
+  for (const e of rows) { if (e.start < lo) lo = e.start; if (e.end > hi) hi = e.end; }
+  lo = sunOf(lo < cut0 ? cut0 : lo); hi = addDays(sunOf(hi > cut1 ? cut1 : hi), 6);
+  const n = between(lo, hi) + 1, R = rows.length, yr = pd(S.today).getFullYear();
+  let g = `<div class="lab corner"></div>`;
+  for (let i = 0; i < n;) {
+    const x = pd(addDays(lo, i)), len = Math.min(new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate() - x.getDate() + 1, n - i);
+    g += `<div class="tmh" style="grid-column:${i + 2}/span ${len}"><span>${MONL[x.getMonth()]}${x.getFullYear() !== yr ? ' ' + x.getFullYear() : ''}</span></div>`;
+    i += len;
+  }
+  for (let i = 0; i < n; i++) {
+    const d = addDays(lo, i), x = pd(d), w = x.getDay();
+    const cls = [w === 0 && i ? 'wk' : '', w >= 5 ? 'we' : '', d === S.today ? 'td' : ''].filter(Boolean).join(' ');
+    if (cls) g += `<div class="tbg ${cls}" style="grid-column:${i + 2};grid-row:2/span ${R + 1}"></div>`;
+    g += `<div class="tdh${d === S.today ? ' today' : ''}" style="grid-column:${i + 2}">${DOW[w].slice(0, 2)}<b>${x.getDate()}</b></div>`;
+  }
+  rows.forEach((e, r) => {
+    const wait = between(S.today, e.start), sub = e.status === 'running' ? `${DL(e.day)} today` : e.status === 'planned' ? (wait === 1 ? 'tomorrow' : `in ${wait} days`) : 'finished';
+    const hue = expHue(e);
+    g += `<a class="lab" href="#exps/${e.uid}" style="grid-row:${r + 3};--h:${hue}" title="${esc(e.code + (e.title ? ' · ' + e.title : ''))}"><b>${esc(e.label)}</b><small>${sub}</small></a>`;
+    e.schedule.forEach((x, k) => {
+      const i = between(lo, x.date); if (i < 0 || i >= n) return;
+      const cls = ['tc', dayKind(x), x.when];
+      if (k === 0) cls.push('s0'); if (k === e.schedule.length - 1) cls.push('s1');
+      if (x.total && x.done === x.total) cls.push('ok'); else if (x.when === 'past' && x.done < x.total) cls.push('miss');
+      if (x.note) cls.push('nt');
+      const tip = `${e.label} ${x.label} · ${fmt(x.date)}${x.short ? ' — ' + x.short : ''}${x.total ? ` (${x.done}/${x.total} ticked)` : ''}${x.note ? '\nNote: ' + x.note : ''}`;
+      g += `<button class="${cls.join(' ')}" style="grid-row:${r + 3};grid-column:${i + 2};--h:${hue}" data-act="jump" data-uid="${e.uid}" data-day="${x.day}" title="${esc(tip)}">${x.day < 0 ? '−' + -x.day : x.day}<i>${x.photo ? '<b class="mph"></b>' : ''}${x.stop ? '<b class="mfx"></b>' : ''}</i></button>`;
+    });
+  });
+  const hint = V.tab === 'cal' ? '<span class="small muted">Numbers are the day (D). Tap a day to open it.</span>' : '<a class="small" href="#cal">Calendar →</a>';
+  return `<section class="card calc"><div class="shd"><h2>All experiments</h2>${hint}</div>
+    <div class="tlwrap" id="tlwrap" data-for="${V.tab}"><div class="tl" id="tl" style="--n:${n}" data-sun="${between(lo, ws)}">${g}</div></div>${calLegend()}</section>`;
+}
+function calFit() {                                // a week fits on the phone, four weeks on the Mac
+  const w = $('#tlwrap'), t = $('#tl');
+  if (!w || !t) return;
+  const lw = parseFloat(getComputedStyle(t).getPropertyValue('--lw')) || 104, W = w.clientWidth;
+  const days = W >= 900 ? 28 : W >= 560 ? 14 : 7, cw = Math.max(28, Math.floor((W - lw) / days));
+  t.style.setProperty('--cw', cw + 'px');
+  w.scrollLeft = V.tl != null ? V.tl : +t.dataset.sun * cw;
+  calFit.w = window.innerWidth;
+}
+window.addEventListener('resize', () => { if ($('#tlwrap') && window.innerWidth !== calFit.w) { V.tl = null; calFit(); } });
+function calWeek(by) {
+  const ws = sunOf(V.cal.sel), a = pd(ws), b = pd(addDays(ws, 6));
+  const range = a.getMonth() === b.getMonth() ? `${a.getDate()}–${b.getDate()} ${MON[b.getMonth()]}` : `${a.getDate()} ${MON[a.getMonth()]} – ${b.getDate()} ${MON[b.getMonth()]}`;
+  let rows = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i), x = pd(d), ent = by[d] || [];
+    const cls = ['arow', 'wrow', d === S.today ? 'today' : d === V.cal.sel ? 'sel' : ''].join(' ');
+    rows += `<div class="${cls}" id="w-${d}"><div class="adate"><b>${DOWL[x.getDay()]}</b><span>${x.getDate()} ${MON[x.getMonth()]}${d === S.today ? ' · <b class="tbadge">today</b>' : ''}</span></div>
+      <div class="aent">${ent.length ? ent.map(([e, s]) => {
+        const st = s.total && s.done === s.total ? ' ok' : s.when === 'past' && s.done < s.total ? ' miss' : '';
+        return `<a class="ag" href="#exps/${e.uid}" data-act="jump" data-uid="${e.uid}" data-day="${s.day}"><i class="edot" style="--h:${expHue(e)}"></i><b>${esc(e.label)}</b><span class="dpill ph-${s.phase}${s.stop ? ' fx' : ''}">${s.label}</span><span class="wsh${s.short ? '' : ' none'}">${esc(s.short || 'nothing to do')}</span>${s.total ? `<span class="wc${st}">${s.done}/${s.total}</span>` : ''}${s.note ? `<span class="wnt">${esc(s.note)}</span>` : ''}</a>`;
+      }).join('') : '<span class="muted small">—</span>'}</div></div>`;
+  }
+  return `<section class="card calc" id="wcard"><div class="shd"><h2>${ws === sunOf(S.today) ? 'This week' : 'Week'}<span class="wrng">${range}</span></h2>
+    <div class="cnav"><button class="cnb" data-act="calw" data-d="-7" aria-label="Previous week">‹</button><button class="btn2 sm" data-act="calw" data-d="0">This week</button><button class="cnb" data-act="calw" data-d="7" aria-label="Next week">›</button></div></div>${rows}</section>`;
+}
+function calMonth(by) {
+  const [y, m] = V.cal.mon.split('-').map(Number);
+  const g0 = sunOf(`${V.cal.mon}-01`), g1 = addDays(sunOf(isoOf(new Date(y, m, 0))), 6), wsel = sunOf(V.cal.sel);
+  let cells = DOW.map(d => `<div class="mdh">${d}</div>`).join('');
+  for (let i = 0, n = between(g0, g1) + 1; i < n; i++) {
+    const d = addDays(g0, i), x = pd(d), ent = by[d] || [];
+    const cls = ['mday', d.slice(0, 7) !== V.cal.mon ? 'out' : '', x.getDay() >= 5 ? 'we' : '', d === S.today ? 'today' : '', sunOf(d) === wsel ? 'insel' : '', d === V.cal.sel ? 'sel' : ''].filter(Boolean).join(' ');
+    cells += `<button class="${cls}" data-act="calday" data-date="${d}" aria-label="${esc(longDate(d))}"><span class="mnum">${x.getDate()}</span>${ent.map(([e, s]) =>
+      `<span class="mc ${dayKind(s)}${s.when === 'past' ? ' past' : ''}${s.note ? ' nt' : ''}" style="--h:${expHue(e)}"><b class="lf">${esc(e.label)}</b><b class="ls">${esc(shortLabel(e))}</b>${s.label}${s.photo ? '<i class="mph"></i>' : ''}</span>`).join('')}</button>`;
+  }
+  return `<section class="card calc"><div class="shd"><h2>${MONL[m - 1]} ${y}</h2>
+    <div class="cnav"><button class="cnb" data-act="calm" data-d="-1" aria-label="Previous month">‹</button><button class="btn2 sm" data-act="calm" data-d="0">Today</button><button class="cnb" data-act="calm" data-d="1" aria-label="Next month">›</button></div></div>
+    <div class="mgrid">${cells}</div><p class="small muted" style="margin:10px 0 0">Tap a day to see that week in the list above.</p></section>`;
+}
+
+// ---------------------------------------------------------------- Experiments
+function pageList() {
+  let h = `<div class="phead"><h1>Experiments</h1></div>`;
+  if (!S.experiments.length) return h + welcome();
+  for (const [st, name] of [['running', 'Running'], ['planned', 'Planned'], ['finished', 'Finished'], ['archived', 'Archived']]) {
+    const list = S.experiments.filter(e => e.status === st);
+    if (!list.length) continue;
+    h += st === 'archived' ? `<details class="card"><summary>${name} (${list.length})</summary>${table(list)}</details>`
+                           : `<section class="card"><h2>${name}<span class="count">${list.length}</span></h2>${table(list)}</section>`;
+  }
+  return h;
+}
+function table(list) {
+  return `<table class="elist"><thead><tr><th>Experiment</th><th>Aggregation (D0)</th><th>Today</th><th>Conditions</th><th>Ticked so far</th><th>Next imaging</th></tr></thead><tbody>${list.map(e => {
+    const upto = e.schedule.filter(x => x.when !== 'future'), tot = upto.reduce((a, x) => a + x.total, 0), dn = upto.reduce((a, x) => a + x.done, 0);
+    const nxt = e.schedule.find(x => x.photo && x.date >= S.today), cur = e.schedule.find(x => x.date === S.today);
+    const dayTxt = e.status === 'running' ? `<span class="dpill ph-${cur ? cur.phase : 'late'}">${DL(e.day)}</span>` : e.status === 'planned' ? `starts ${fmt(e.start)}` : `ended ${fmt(e.end)}`;
+    return `<tr data-act="open" data-uid="${e.uid}"><td><b>${esc(e.label)}</b> ${esc(e.title)}<div class="code">${esc(e.code)}</div></td><td>${fmt(e.d0)}</td><td>${dayTxt}</td><td>${condChips(e)}</td><td>${tot ? `<span class="pbar"><i style="width:${(100 * dn / tot).toFixed(0)}%"></i></span><span class="small muted">${dn}/${tot}</span>` : '—'}</td><td>${nxt ? `${nxt.label} · ${fmt(nxt.date)}` : '—'}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+function fbsPretty(e, c) {
+  const st = e.fbs_steps[c.key] || [];
+  if (!st.length) return '—';
+  return st.map(([d, p], i) => `${DL(d)}${i === st.length - 1 ? '+' : ''} ${p}%`).join(' → ');
+}
+function pageExp(e) {
+  const x = e.schedule.find(s => s.date === S.today);
+  const st = {running: 'Running', planned: 'Planned', finished: 'Finished', archived: 'Archived'}[e.status];
+  return `<button class="back" data-act="tab" data-tab="exps">${ICON.back} All experiments</button>
+  <section class="card"><div class="etop">
+      ${e.status === 'running' ? `<div class="dbig ph-${x ? x.phase : 'late'}"><small>today</small><b>${DL(e.day)}</b></div>` : ''}
+      <div class="tinfo"><div class="trow"><span class="elabel">${esc(e.label)}</span><span class="code">${esc(e.code)}</span><span class="spill st-${e.status}">${st}</span></div>
+        ${e.title ? `<h2>${esc(e.title)}</h2>` : ''}
+        <div class="sub">Split + induction <b>${fmt(e.start)}</b> (${DL(-e.induction_days)}) · aggregation <b>${fmt(e.d0)}</b> (D0) · last day <b>${fmt(e.end)}</b> (${DL(e.last_day)})</div></div></div>
+    <div class="actions">
+      <button class="btn2" data-act="edit" data-uid="${e.uid}">${ICON.edit} Edit</button>
+      <button class="btn2" data-act="export" data-uid="${e.uid}">${ICON.upload} Share record</button>
+      <span class="grow"></span>
+      <button class="ghost" data-act="archive" data-uid="${e.uid}" data-on="${e.archived ? 1 : 0}">${e.archived ? 'Unarchive' : 'Archive'}</button></div>
+    ${e.errors.length ? `<div class="status bad">${e.errors.map(esc).join('<br>')}</div>` : ''}
+    ${e.aim ? `<p class="aim"><b>Idea to test:</b> ${esc(e.aim)}</p>` : ''}
+    <table class="ctable"><thead><tr><th></th><th>Condition</th><th>Cell line</th><th>Naive condition</th><th>FBS</th><th>Notes</th></tr></thead><tbody>${e.conditions.map(c => `<tr><td><span class="ckey">${esc(c.key)}</span></td><td>${esc(c.name) || '—'}</td><td>${esc(c.line) || '—'}</td><td>${esc(c.naive) || '—'}</td><td>${fbsPretty(e, c)}</td><td>${esc(c.notes)}</td></tr>`).join('')}</tbody></table>
+  </section>
+  <section class="card"><div class="shd"><h2>Timeline</h2>${legend()}</div>${strip(e, true)}</section>
+  <section class="card"><div class="shd"><h2>Day by day</h2>${x ? `<button class="link" data-act="jump" data-uid="${e.uid}" data-day="${x.day}">Jump to today (${x.label})</button>` : ''}</div>
+    ${e.schedule.map(x => dayRow(e, x)).join('')}</section>
+  <section class="card"><div class="shd"><h2>Stops and downstream</h2><button class="link" data-act="edit" data-uid="${e.uid}">Add or change stops</button></div>
+    ${e.stops_view.length ? e.stops_view.map(s => stopHTML(e, s, false)).join('') : `<p class="muted">No stops planned. Use <b>Add or change stops</b>, e.g. fix condition A on D10 for IF staining.</p>`}</section>
+  ${writeupCard(e)}`;
+}
+const WRITEUP = [['stained', 'Combinations stained', 'e.g. A: SOX17 / GATA6 / OCT4'], ['overview', 'Condition overview', 'How did each condition look after fixing?'],
+  ['structures', 'Examples of structures', 'Which structures to show'], ['conclusions', 'Conclusions', ''], ['next', 'Next steps', '']];
+function writeupCard(e) {
+  const w = e.writeup || {};
+  return `<section class="card"><div class="shd"><h2>Results and conclusions</h2><button class="link" data-act="export" data-uid="${e.uid}">Share record</button></div>
+    <p class="muted small" style="margin:0">These go into the record. <b>Share record</b> sends it as text to Evernote, Notes, Mail or anywhere else.</p>
+    <div class="wgrid">${WRITEUP.map(([k, label, ph]) => `<label for="w-${e.uid}-${k}">${label}</label><textarea class="note wnote" rows="1" id="w-${e.uid}-${k}" data-uid="${e.uid}" data-key="${k}" placeholder="${ph || label + '…'}">${esc(w[k] || '')}</textarea>`).join('')}</div></section>`;
+}
+function dayRow(e, x) {
+  return `<div class="dayrow ${x.when}${x.total && x.done === x.total ? ' ok' : ''}" id="d-${e.uid}-${x.day}">
+    <div class="dleft"><span class="dpill ph-${x.phase}">${x.label}</span><span class="ddate">${fmt(x.date)}</span>${x.when === 'today' ? '<span class="tbadge">today</span>' : ''}${x.total ? `<span class="dcount">${x.done}/${x.total} ticked</span>` : ''}</div>
+    <div class="dmain">${x.items.length ? x.items.map(it => itemHTML(e, x, it)).join('') : '<div class="muted small">No tasks</div>'}
+      ${noteHTML(e, x)}
+      ${x.photo && x.when !== 'future' ? `<div><button class="link" data-act="export" data-day="${x.day}" data-uid="${e.uid}">${ICON.note} Share ${x.label}</button></div>` : ''}</div></div>`;
+}
+// ---------------------------------------------------------------- Protocol + Settings
+function pageProtocol() {
+  const p = S.preview;
+  return `<div class="phead"><h1>Protocol</h1></div>
+  <section class="card"><h2>Default day-by-day protocol</h2>
+    <p class="muted">Every new experiment starts with a copy of this. Changing it here doesn’t change experiments you already made — open those and use <b>Edit</b>.</p>
+    <div class="pgrid"><div><textarea id="proto" class="mono" spellcheck="false">${esc(S.protocol)}</textarea>
+      <div class="rbtns"><button class="primary" data-act="saveproto">Save</button><button class="ghost" data-act="protoorig">Restore the original</button></div></div>
+      <div><h3 style="margin-top:0">What it gives (one condition, FBS “D3 10, D5 20”, last day D${S.settings.end_day})</h3>
+      ${p.errors.length ? `<div class="status bad">${p.errors.map(esc).join('<br>')}</div>` : ''}
+      <div class="preview">${p.days.filter(d => d.items.length).map(d => `<div class="pv"><span class="dpill">${esc(d.label)}</span><div>${d.items.map(esc).join('<br>')}</div></div>`).join('')}</div></div></div></section>
+  <section class="card"><h2>Downstream analyses</h2>
+    <p class="muted">The steps you tick after fixing, for each kind of analysis. These are the “For” choices when you plan a stop.</p>
+    <textarea id="down" class="mono" rows="7" spellcheck="false">${esc(S.downstream)}</textarea>
+    <div class="rbtns"><button class="primary" data-act="savedown">Save</button><button class="ghost" data-act="downorig">Restore the original</button></div></section>`;
+}
+// ---------------------------------------------------------------- phone: settings, backup, share
+const STANDALONE = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+function installHint() {
+  if (STANDALONE || !IPHONE) return '';
+  return `<section class="card inst"><h2>First, put it on your Home Screen</h2>
+    <p>Tap <b>Share</b> (the square with the arrow) → <b>Add to Home Screen</b> → <b>Add</b>. Then open it from the new icon and always use that one.</p>
+    <p class="muted small">The icon keeps its own data, separate from this Safari page, and iPhone doesn’t clear it.</p></section>`;
+}
+function backupAge() {
+  const t = localStorage.getItem(LASTB); if (!t) return 'No backup yet.';
+  const n = between(t, S.today); return `Last backup: ${n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'}.`;
+}
+function pageSettings() {
+  const s = S.settings;
+  return `<div class="phead"><h1>Settings</h1></div>${installHint()}
+  <section class="card"><h2>Your data</h2>
+    <p class="muted small" style="margin-top:0">Everything stays on this iPhone. Nothing is sent anywhere, and nobody else who opens this app can see it.</p>
+    <div class="frow"><div><b>Back up</b><p class="muted small">Saves one file with everything. Keep it in Files, or send it to yourself. ${backupAge()}</p></div>
+      <div class="fval"><button class="btn2" data-act="backup">${ICON.upload} Back up now</button></div></div>
+    <div class="frow"><div><b>Restore, or bring your data from the Mac</b><p class="muted small">Choose a backup from this app, or the Mac tracker’s <code>tracker.json</code>. It also brings your own protocol. It replaces what is on this phone.</p></div>
+      <div class="fval"><label class="btn2 vup" style="margin:0">${ICON.folder} Choose a file<input type="file" id="rfile" accept=".json,application/json" hidden></label></div></div></section>
+  <section class="card"><h2>New experiments</h2>
+    <div class="frow"><div><b>Induction days</b><p class="muted small">Days from the split to the aggregation (D0).</p></div><div class="fval"><input type="number" inputmode="numeric" min="0" max="14" data-set="induction_days" value="${esc(s.induction_days)}"></div></div>
+    <div class="frow"><div><b>Last day</b><p class="muted small">How long an experiment runs.</p></div><div class="fval"><input type="number" inputmode="numeric" min="1" max="60" data-set="end_day" value="${esc(s.end_day)}"></div></div></section>
+  ${S.deleted.length ? `<details class="card"><summary>Deleted experiments (${S.deleted.length})</summary>${S.deleted.map(x => `<div class="frow"><div><b>${esc(x.label)}</b> ${esc(x.title)}<p class="muted small">D0 ${fmt(x.d0)}</p></div><div class="fval"><button class="btn2 sm" data-act="undelete" data-i="${x.i}">Put back</button></div></div>`).join('')}</details>` : ''}
+  <p class="muted small" style="text-align:center">Aggregation Tracker for iPhone · version 1.0.0</p>`;
+}
+
+async function shareOrSave(name, type, text) {     // the iPhone share sheet; elsewhere, a download
+  const file = new File([text], name, {type});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return true;
+}
+async function backupNow() {
+  const ok = await shareOrSave(`aggregation-tracker-${S.today}.json`, 'application/json', JSON.stringify(loadData(), null, 1));
+  if (ok) { localStorage.setItem(LASTB, S.today); render(); toast('Backup made'); }
+}
+async function restoreFile(f) {
+  if (!f) return;
+  const d = checkBackup(await f.text()), n = d.experiments.length, have = S.experiments.length;
+  if (have && !confirm(`Replace the ${have} experiment${have > 1 ? 's' : ''} on this phone with the ${n} in this file?`)) return;
+  saveData(d);
+  await refresh(); go('today'); toast(`${n} experiment${n === 1 ? '' : 's'} loaded`);
+}
+
+// The record as text, in the order of the lab note: goes to Evernote (or anywhere) through the share sheet.
+function recordText(e, day) {
+  const L = [], cond = c => [c.name, c.line && 'cell line ' + c.line, c.naive && 'naive: ' + c.naive, fbsPretty(e, c) !== '—' && 'FBS ' + fbsPretty(e, c), c.notes].filter(Boolean).join(', ');
+  const ticks = x => x.items.map(it => `  ${it.done ? '✓' : '☐'} ${it.text}${it.conds && !it.done && it.done_conds.length ? ` (done: ${it.done_conds.join(', ')})` : ''}`);
+  if (day !== undefined) {
+    const x = e.schedule.find(s => s.day === day);
+    return [`${e.label} ${x.label} · ${fmt(x.date, true)}`, e.title, '', ...e.conditions.map(c => `${c.key}: ${cond(c) || '—'}`), '', ...ticks(x), ...(x.note ? ['', 'Notes:', x.note] : [])].join('\n');
+  }
+  const w = e.writeup || {};
+  L.push(`${/^\d+$/.test(e.exp_no) ? 'EXP' : ''}${e.exp_no} ${e.d0}`); if (e.title) L.push(e.title);
+  L.push('', `Date of aggregation: ${fmt(e.d0, true)}`, `Day(s) of fixation: ${e.stops_view.map(s => `${s.label} (${fmt(s.date)}) ${s.who}${s.purpose.length ? ' → ' + s.purpose.join(', ') : ''}${s.n ? ', n = ' + s.n : ''}`).join('; ') || '—'}`,
+    '', 'Idea to test:', e.aim || '—', '', 'Conditions to test:', ...e.conditions.map((c, i) => `${i + 1}. ${c.key}: ${cond(c) || '—'}`));
+  L.push('', 'Results before fixation:'); const notes = e.schedule.filter(x => x.note);
+  L.push(...(notes.length ? notes.map(x => `${x.label} (${fmt(x.date)}): ${x.note}`) : ['—']));
+  L.push('', 'Results after fixation:', ...[['stained', 'Combinations stained'], ['overview', 'Condition overview'], ['structures', 'Examples of structures']].map(([k, n]) => `• ${n}: ${w[k] || '—'}`));
+  L.push('', 'Conclusions:', w.conclusions || '—', '', 'Next steps:', w.next || '—', '', 'Checklist:');
+  for (const x of e.schedule) if (x.when !== 'future' && x.items.length) L.push(`${x.label} · ${fmt(x.date)}`, ...ticks(x));
+  return L.join('\n');
+}
+async function shareRecord(uid, day) {
+  const e = exp(uid), text = recordText(e, day);
+  if (navigator.share) { try { await navigator.share({title: text.split('\n')[0], text}); return; } catch (x) { if (x.name === 'AbortError') return; } }
+  await navigator.clipboard.writeText(text); toast('Copied: paste it into your note');
+}
+
+// ---------------------------------------------------------------- new / edit experiment
+const nextNo = () => { const n = S.experiments.map(e => parseInt(e.exp_no, 10)).filter(n => !isNaN(n)); return n.length ? String(Math.max(...n) + 1) : ''; };
+const nextKey = () => { const used = draft.conditions.map(c => c.key); for (let i = 0; i < 26; i++) { const k = String.fromCharCode(65 + i); if (!used.includes(k)) return k; } return ''; };
+const lastFbs = () => { const e = S.experiments[0]; return (e && e.conditions[0] && e.conditions[0].fbs) || ''; };   // same as last time
+function openEdit(uid) {
+  const e = uid && exp(uid);
+  VFILL = null;
+  draft = e ? JSON.parse(JSON.stringify({uid: e.uid, exp_no: e.exp_no, title: e.title, aim: e.aim, d0: e.d0, induction_days: e.induction_days, end_day: e.end_day, conditions: e.conditions, stops: e.stops.map(s => ({id: s.id, day: s.day, cond: s.cond, n: s.n, purpose: s.purpose, ends: s.ends, notes: s.notes})), protocol: e.protocol}))
+    : {exp_no: nextNo(), title: '', aim: '', d0: addDays(S.today, S.settings.induction_days), induction_days: S.settings.induction_days, end_day: S.settings.end_day,
+       conditions: [{key: 'A', name: '', line: '', naive: '', fbs: lastFbs(), notes: ''}], stops: [], protocol: S.protocol};
+  renderEdit();
+  setTimeout(() => { const f = $('#modal [data-f="' + (uid ? 'title' : 'exp_no') + '"]'); if (f) f.focus(); }, 30);
+}
+function closeModal() { draft = null; VFILL = null; $('#modal').innerHTML = ''; }
+function parseFbs(s) {
+  const steps = []; s = (s || '').trim(); if (!s) return steps;
+  for (let part of s.split(/[,;→>]+|\bthen\b/)) {
+    part = part.trim(); if (!part) continue;
+    const m = part.match(/^(?:d\s*(-?\d+)\s*\+?\s*[:=]?\s*)?(\d+(?:\.\d+)?)\s*%?\s*(?:fbs)?$/i);
+    if (!m) throw new Error(`can’t read “${part}” — write e.g. D3 10, D5 20`);
+    steps.push([m[1] !== undefined ? +m[1] : (steps.length ? steps[steps.length - 1][0] + 1 : 3), +m[2]]);
+  }
+  return steps.sort((a, b) => a[0] - b[0]);
+}
+function fbsPrev(s) {
+  try { const st = parseFbs(s); if (!st.length) return 'no FBS'; return st.map(([d, p], i) => `${DL(d)}${i === st.length - 1 ? '+' : ''}: ${p}%`).join(' → '); }
+  catch (e) { return `<span class="bad">${esc(e.message)}</span>`; }
+}
+function dateHint() {
+  const d = draft; if (!d.d0) return 'Pick the aggregation day.';
+  const ind = +d.induction_days || 0, end = +d.end_day || 0, sp = addDays(d.d0, -ind);
+  return `ID <code>${esc(codeOf(d.exp_no, d.d0))}</code> · split + induction <b>${fmt(sp)}</b>${sp === S.today ? ' (today)' : ''} · aggregation <b>${fmt(d.d0)}</b> · last day <b>${fmt(addDays(d.d0, end))}</b> (D${end})`;
+}
+function stopSelect(s, i) {
+  return `<select data-s="${i}" data-k="cond"><option value="all">All</option>${draft.conditions.map(c => `<option value="${esc(c.key)}" ${s.cond === c.key ? 'selected' : ''}>${esc(c.name ? `${c.key} · ${c.name}` : c.key)}</option>`).join('')}</select>`;
+}
+function renderEdit() {
+  const d = draft;
+  const protoOpen = $('#modal details.pdet')?.open;
+  const scroll = $('#modal .mbody')?.scrollTop || 0;
+  $('#modal').innerHTML = `<div class="mback" data-act="mback"><div class="modal" role="dialog" aria-modal="true" aria-label="Experiment">
+   <div class="mhead"><h2>${d.uid ? 'Edit experiment' : 'New experiment'}</h2><button class="btn2 vexb" data-act="vexp" title="Say what to fill in">${ICON.mic}<span class="vxl">Fill by voice</span><span class="vxs">Voice</span></button><button class="iconbtn" data-act="cancel" title="Close">×</button></div>
+   <div class="mbody">${VFILL ? `<div class="vfill">${VFILL.got.length ? `<b>Filled from your voice:</b> ${esc(VFILL.got.join(', '))}. Please check everything before you ${d.uid ? 'save' : 'create the experiment'}.` : '<b>Nothing could be filled in from what you said.</b> Try the key words in the example, or type it in.'}
+     <details><summary>What you said</summary><p>${esc(VFILL.text)}</p></details></div>` : ''}
+    <div class="fgrid">
+      <label>Experiment number<input data-f="exp_no" value="${esc(d.exp_no)}" placeholder="e.g. 12"></label>
+      <label class="span3">Short title<input data-f="title" value="${esc(d.title)}" placeholder="e.g. FBS 5% vs 20%"></label>
+      <label>Aggregation day (D0)<input type="date" data-f="d0" value="${esc(d.d0)}"></label>
+      <label>Induction days<input type="number" min="0" max="14" data-f="induction_days" value="${esc(d.induction_days)}"></label>
+      <label>Last day<input type="number" min="1" max="60" data-f="end_day" value="${esc(d.end_day)}"></label>
+      <div></div>
+      <div class="dhint" id="dhint">${dateHint()}</div></div>
+    <label class="blk">Idea to test<textarea data-f="aim" rows="2" placeholder="What does this experiment test? (goes under “Idea to test” in the record)">${esc(d.aim)}</textarea></label>
+    <h3>Conditions <span class="muted small">— whatever differs between them: cell line, naive condition, FBS…</span></h3>
+    <div class="ctab"><div class="crow chead"><span>Key</span><span>Name</span><span>Cell line</span><span>Naive condition</span><span>FBS from day</span><span>Notes</span><span></span></div>
+      ${d.conditions.map((c, i) => `<div class="crow">
+        <input data-c="${i}" data-k="key" value="${esc(c.key)}" class="ckeyin" aria-label="Key">
+        <input data-c="${i}" data-k="name" value="${esc(c.name)}" placeholder="e.g. 20% FBS" aria-label="Name">
+        <input data-c="${i}" data-k="line" value="${esc(c.line)}" placeholder="cell line" aria-label="Cell line">
+        <input data-c="${i}" data-k="naive" value="${esc(c.naive)}" placeholder="e.g. PXGL" aria-label="Naive condition">
+        <div><input data-c="${i}" data-k="fbs" value="${esc(c.fbs)}" placeholder="D3 10, D5 20" aria-label="FBS"><div class="fbsprev" id="fp-${i}">${fbsPrev(c.fbs)}</div></div>
+        <input data-c="${i}" data-k="notes" value="${esc(c.notes)}" aria-label="Notes">
+        <button class="iconbtn" data-act="delcond" data-i="${i}" title="Remove this condition" ${d.conditions.length < 2 ? 'disabled' : ''}>×</button></div>`).join('')}</div>
+    <button class="link" data-act="addcond">${ICON.plus} Add condition</button>
+    <h3>Planned stops <span class="muted small">— days you fix samples, and what they are for</span></h3>
+    ${d.stops.length ? `<div class="stab">${d.stops.map((s, i) => `<div class="srow">
+       <label>Day<input type="number" min="0" data-s="${i}" data-k="day" value="${esc(s.day)}" placeholder="10"></label>
+       <label>Condition${stopSelect(s, i)}</label>
+       <label>n<input data-s="${i}" data-k="n" value="${esc(s.n)}" placeholder="how many"></label>
+       <label class="tg"><input type="checkbox" class="tgl" data-s="${i}" data-k="ends" ${s.ends ? 'checked' : ''}>Last day of ${s.cond === 'all' ? 'the experiment' : 'condition ' + esc(s.cond)}</label>
+       <button class="iconbtn" data-act="delstop" data-i="${i}" title="Remove this stop">×</button>
+       <div class="for"><span>For</span><div class="chips">${[...new Set([...S.types, ...s.purpose])].map(t => `<button class="chip${s.purpose.includes(t) ? ' on' : ''}" data-act="purp" data-i="${i}" data-t="${esc(t)}">${s.purpose.includes(t) ? ICON.check : ''}${esc(t)}</button>`).join('')}</div></div>
+       <input class="snotes" data-s="${i}" data-k="notes" value="${esc(s.notes)}" placeholder="Notes (antibodies, embedding, …)" aria-label="Stop notes"></div>`).join('')}</div>` : ''}
+    <button class="link" data-act="addstop">${ICON.plus} Add stop</button>
+    <details class="pdet"${protoOpen ? ' open' : ''}><summary>Protocol for this experiment</summary>
+      <p class="muted small">A copy of the default protocol (Protocol tab). Changes here only affect this experiment.</p>
+      <textarea data-f="protocol" class="mono" rows="13" spellcheck="false">${esc(d.protocol)}</textarea>
+      <button class="link" data-act="protodefault">Replace with the current default</button></details>
+    <div class="status bad" id="merr" hidden></div>
+   </div>
+   <div class="mfoot">${d.uid ? '<button class="ghost danger" data-act="delexp">Delete experiment</button>' : ''}<span class="grow"></span><button class="ghost" data-act="cancel">Cancel</button><button class="primary" data-act="saveexp">${d.uid ? 'Save' : 'Create experiment'}</button></div>
+  </div></div>`;
+  $('#modal .mbody').scrollTop = scroll;
+}
+function editError(msg) { const m = $('#merr'); m.textContent = msg; m.hidden = false; m.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.classList.contains('note')) { autosize(t); return; }
+  if (!draft || !t.closest('#modal')) return;
+  if (t.dataset.f) {
+    draft[t.dataset.f] = t.type === 'number' ? (t.value === '' ? '' : +t.value) : t.value;
+    if (['exp_no', 'd0', 'induction_days', 'end_day'].includes(t.dataset.f)) $('#dhint').innerHTML = dateHint();
+  } else if (t.dataset.c !== undefined) {
+    const c = draft.conditions[+t.dataset.c];
+    if (t.dataset.k === 'key') { const old = c.key; draft.stops.forEach(s => { if (s.cond === old) s.cond = t.value.trim(); }); c.key = t.value.trim(); }
+    else c[t.dataset.k] = t.value;
+    if (t.dataset.k === 'fbs') $(`#fp-${t.dataset.c}`).innerHTML = fbsPrev(t.value);
+  } else if (t.dataset.s !== undefined && t.type !== 'checkbox' && t.tagName !== 'SELECT') {
+    draft.stops[+t.dataset.s][t.dataset.k] = t.dataset.k === 'day' ? (t.value === '' ? '' : +t.value) : t.value;
+  }
+});
+document.addEventListener('change', ev => { onChange(ev).catch(e => toast(e.message, 'bad')); });
+async function onChange(ev) {
+  const t = ev.target;
+  if (t.id === 'rfile') { const f = t.files && t.files[0]; await restoreFile(f); t.value = ''; return; }
+  if (t.id === 'vtext') return;
+  if (draft && t.closest('#modal')) {
+    if (t.dataset.s !== undefined && (t.type === 'checkbox' || t.tagName === 'SELECT')) {
+      draft.stops[+t.dataset.s][t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
+      renderEdit();
+    } else if (t.dataset.c !== undefined && (t.dataset.k === 'key' || t.dataset.k === 'name')) {
+      draft.stops.forEach((s, i) => { const sel = $(`#modal select[data-s="${i}"]`); if (sel) sel.outerHTML = stopSelect(s, i); });
+    }
+    return;
+  }
+  if (t.classList.contains('wnote')) {
+    try { const j = await api('/api/writeup', {uid: t.dataset.uid, key: t.dataset.key, text: t.value}); S = j.state; toast('Saved'); }
+    catch (e) { toast(e.message, 'bad'); }
+  } else if (t.classList.contains('note')) {
+    try { const j = await api('/api/note', {uid: t.dataset.uid, day: +t.dataset.day, text: t.value}); S = j.state; toast('Note saved'); }
+    catch (e) { toast(e.message, 'bad'); }
+  } else if (t.dataset.set) {
+    const k = t.dataset.set, v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? +t.value : t.value;
+    await act('/api/settings', {settings: {[k]: v}}); toast('Saved');
+  }
+}
+document.addEventListener('focusin', ev => { if (ev.target.id === 'vtext' && VO && VO.on) { vStop(); vMicBox(); } });   // typing a correction stops listening
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (VO) closeVoice(true); else if (draft) closeModal(); } });
+
+// ---------------------------------------------------------------- voice notes
+// Live speech-to-text where the iPhone allows it; otherwise the keyboard's own dictation key does the listening.
+const SRC = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+let VO = null;                                     // the open voice panel: {uid, day, rec, on, bad}
+const canListen = () => !!SRC() && window.isSecureContext && !(VO && VO.bad);
+function openVoice(uid, day) {
+  const e = exp(uid), x = e && e.schedule.find(s => s.day === day);
+  if (!x) return;
+  VO = {mode: 'note', uid, day, rec: null, on: false, bad: false, job: null};
+  voicePanel(`Voice note · ${esc(e.label)} ${x.label}`, `${fmt(x.date)} — saved in this day’s notes, so it shows in the calendar.`, 'Save note', '');
+}
+function voicePanel(title, sub, save, extra) {
+  $('#voice').innerHTML = `<div class="mback" data-act="vback"><div class="modal vmodal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="mhead"><h2>${title}</h2><button class="iconbtn" data-act="vclose" title="Close">×</button></div>
+    <div class="mbody"><p class="muted small" style="margin:0 0 8px">${sub}</p>${extra}
+      <div id="vmicbox"></div>
+      <textarea id="vtext" class="vtext" placeholder="Your words appear here. You can correct them before saving."></textarea>
+      <p id="vhint" class="vhint" hidden></p></div>
+    <div class="mfoot"><span style="flex:1"></span><button class="btn2" data-act="vclose">Cancel</button><button class="primary" data-act="vsave" id="vsave">${save}</button></div></div></div>`;
+  if (canListen()) vListen(); else vKeyboard();
+}
+function vMicBox() {
+  const box = $('#vmicbox'); if (!box || !VO) return;
+  box.innerHTML = canListen() ? `<button class="vmic${VO.on ? ' on' : ''}" data-act="vmic"><span class="vbig">${ICON.mic}</span><span>${VO.on ? '<b>Listening…</b><br>Speak now. Tap here to stop.' : '<b>Tap to speak</b><br>The tracker writes down what you say.'}</span></button>` : '';
+}
+function vKeyboard(why) {                          // no live listening here: the keyboard's dictation key does it
+  vMicBox();
+  const h = $('#vhint'), ta = $('#vtext');
+  h.hidden = false;
+  h.innerHTML = (why ? esc(why) + ' ' : '') + (REMOTE
+    ? 'Tap the <b>🎤 microphone on the keyboard</b> (bottom right) and speak. Tap it again to stop, then tap <b>' + $('#vsave').textContent + '</b>.<br><span class="muted small">No microphone key? On the iPhone: Settings → General → Keyboard → Enable Dictation.</span>'
+    : '');
+  ta.focus();
+}
+function vListen() {
+  if (!VO) return;
+  const ta = $('#vtext'), rec = new (SRC())();
+  rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+  const base = ta.value.trim() ? ta.value.replace(/\s*$/, ' ') : '';
+  rec.onresult = ev => {
+    let t = '';
+    for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+    ta.value = base + t.replace(/^\s+/, '');
+    ta.scrollTop = ta.scrollHeight;
+  };
+  rec.onerror = ev => {
+    if (!VO || VO.rec !== rec) return;
+    if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(ev.error)) {
+      VO.bad = true; VO.on = false;
+      vKeyboard(ev.error === 'audio-capture' ? 'No microphone was found.' : 'This browser didn’t allow the microphone.');
+    } else if (ev.error === 'network') { VO.bad = true; VO.on = false; vKeyboard('Live listening needs the internet.'); }
+    else if (ev.error === 'no-speech') toast('Didn’t hear anything. Tap the microphone to try again.');
+  };
+  rec.onend = () => { if (VO && VO.rec === rec) { VO.on = false; vMicBox(); } };
+  VO.rec = rec;
+  let heard = false; rec.onstart = rec.onaudiostart = () => { heard = true; };
+  setTimeout(() => { if (VO && VO.rec === rec && !heard) { vStop(); VO.bad = true; vKeyboard(); } }, 3500);   // some iPhones never start
+  try { rec.start(); VO.on = true; } catch (_) { VO.bad = true; vKeyboard(); return; }
+  vMicBox();
+}
+function vStop() { if (VO && VO.rec) { const r = VO.rec; VO.rec = null; VO.on = false; try { r.abort(); } catch (_) {} } }
+function closeVoice(ask) {
+  const ta = $('#vtext');
+  if (ask && ta && ta.value.trim() && !confirm('Throw away this voice note?')) return;
+  vStop(); VO = null; $('#voice').innerHTML = '';
+}
+async function saveVoice() {
+  if (!VO) return;
+  if (VO.rec) { try { VO.rec.stop(); } catch (_) {} }
+  const txt = $('#vtext').value.trim(), {uid, day} = VO;
+  if (!txt) { closeVoice(); return; }
+  if (VO.mode === 'exp') {
+    vStop(); VO = null; $('#voice').innerHTML = '';
+    if (!draft) return;
+    applyExpSpeech(txt); renderEdit(); $('#modal .mbody').scrollTop = 0;
+    toast(VFILL.got.length ? 'Filled from your voice — please check' : 'Couldn’t find anything to fill in', VFILL.got.length ? '' : 'bad');
+    return;
+  }
+  const e = exp(uid), x = e && e.schedule.find(s => s.day === day);
+  const now = new Date(), stamp = x && x.date === S.today ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} · ` : '';
+  const prev = ((x && x.note) || '').trimEnd();
+  vStop(); VO = null; $('#voice').innerHTML = '';
+  await act('/api/note', {uid, day, text: (prev ? prev + '\n' : '') + stamp + txt});
+  toast(`Voice note saved to ${e.label} ${x.label}`);
+}
+
+// ---------------------------------------------------------------- new experiment by voice
+// Reads what was said ("Experiment 4, FBS 5 versus 20. Aggregation on Friday… Condition A, 20% FBS, cell line H9…")
+// and fills the New experiment form. Everything stays in the form for checking before Create.
+const NUMW = {zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13,
+  fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60};
+const ORDW = {first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12,
+  thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20, thirtieth: 30};
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONRX = '(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)\\.?';
+const WDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const LETTER = {be: 'B', bee: 'B', see: 'C', sea: 'C', dee: 'D', e: 'E', ef: 'F', gee: 'G'};
+function speechNorm(t) {
+  let s = ' ' + String(t || '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ') + ' ';
+  s = s.replace(/\b(twenty|thirty)[\s-](one|two|three|four|five|six|seven|eight|nine|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\b/gi,
+    (m, a, b) => ' ' + (NUMW[a.toLowerCase()] + (NUMW[b.toLowerCase()] || ORDW[b.toLowerCase()])) + ' ');
+  s = s.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty)\b/gi, m => NUMW[m.toLowerCase()]);
+  s = s.replace(/\b(first|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|thirtieth)\b/gi, m => ORDW[m.toLowerCase()]);
+  s = s.replace(/\b(\d+)(?:st|nd|rd|th)\b/gi, '$1');
+  s = s.replace(/\s*(?:per\s?cent|percent)\b/gi, '%');
+  s = s.replace(/\bD\s?(\d+)\b/g, 'day $1');               // "D16" -> "day 16"
+  return s;
+}
+function speechDate(seg) {
+  const t = seg.toLowerCase(), today = S.today;
+  if (/\bday after tomorrow\b/.test(t)) return addDays(today, 2);
+  if (/\btomorrow\b/.test(t)) return addDays(today, 1);
+  if (/\btoday\b/.test(t)) return today;
+  if (/\byesterday\b/.test(t)) return addDays(today, -1);
+  let m = t.match(/\bin (\d+) days?\b/); if (m) return addDays(today, +m[1]);
+  const near = (d, mo, y) => {                   // a date without a year: the one closest to today (up to ~2 months back)
+    if (y) return isoOf(new Date(y, mo, d));
+    const ty = pd(today).getFullYear();
+    let x = isoOf(new Date(ty, mo, d));
+    if (between(today, x) < -60) x = isoOf(new Date(ty + 1, mo, d));
+    else if (between(today, x) > 300) x = isoOf(new Date(ty - 1, mo, d));
+    return x;
+  };
+  const mon = w => MONTHS.indexOf(w.slice(0, 3));
+  m = t.match(new RegExp('\\b(\\d{1,2})(?:\\s+of)?\\s+' + MONRX + '(?:,?\\s+(\\d{4}))?')); if (m) return near(+m[1], mon(m[2]), m[3] && +m[3]);
+  m = t.match(new RegExp('\\b' + MONRX + '\\s+(?:the\\s+)?(\\d{1,2})\\b(?:,?\\s+(\\d{4}))?')); if (m) return near(+m[2], mon(m[1]), m[3] && +m[3]);
+  m = t.match(/\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/);    // 11/12 = 11 December (day first, as in Israel)
+  if (m && +m[2] >= 1 && +m[2] <= 12) return near(+m[1], +m[2] - 1, m[3] && (m[3].length === 2 ? 2000 + +m[3] : +m[3]));
+  m = t.match(/\b(?:(next|this|coming)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
+  if (m) {
+    let n = (WDAYS.indexOf(m[2]) - pd(today).getDay() + 7) % 7;
+    if (m[1] === 'next' && n === 0) n = 7;
+    return addDays(today, n);
+  }
+  m = t.match(/\bon the (\d{1,2})\b/);
+  if (m) { const x = pd(today); let d = isoOf(new Date(x.getFullYear(), x.getMonth(), +m[1])); if (d < today) d = isoOf(new Date(x.getFullYear(), x.getMonth() + 1, +m[1])); return d; }
+  return null;
+}
+const condKey = w => { w = w.toLowerCase(); return LETTER[w] || (/^\d$/.test(w) ? 'ABCDEFGH'[+w - 1] : w.toUpperCase()); };
+const clip = s => (s || '').replace(/^[\s,.:;\-–—]+|[\s,.:;\-–—]+$/g, '').replace(/^(?:is|are|was|will be|would be|to be|that|of)\s+/i, '').trim();
+const FIELD = /\b(?:cell\s*lines?|lines?|naive|fbs\b.*\bday|day\s*\d|notes?|serum)\b/i;
+function speechFbs(seg) {
+  const pairs = {};
+  let m, rx = /\bday\s*(\d+)\s*[:,]?\s*(?:at\s+|is\s+|with\s+)?(\d+(?:\.\d+)?)\s*%?(?!\s*(?:days?|\d))/gi;
+  while ((m = rx.exec(seg))) if (+m[1] <= 40 && +m[2] <= 100) pairs[+m[1]] = +m[2];
+  rx = /(\d+(?:\.\d+)?)\s*%\s*(?:fbs\s*|serum\s*)?(?:on|from|at|for)\s+day\s*(\d+)/gi;
+  while ((m = rx.exec(seg))) if (+m[2] <= 40 && +m[1] <= 100) pairs[+m[2]] = +m[1];
+  const days = Object.keys(pairs).map(Number).sort((a, b) => a - b);
+  if (days.length) return days.map(d => `D${d} ${pairs[d]}`).join(', ');
+  m = seg.match(/(\d+(?:\.\d+)?)\s*%\s*(?:fbs|serum)?/i);
+  return m && /fbs|serum|%/i.test(seg) ? `D3 ${+m[1]}` : '';
+}
+function speechCond(key, seg) {
+  const c = {key, name: '', line: '', naive: '', fbs: '', notes: ''}, stopAt = '(?=\\s*(?:[,.;]|$|\\b(?:naive|fbs|notes?|serum|and|with|cell\\s*line)\\b|\\d+(?:\\.\\d+)?\\s*%))';
+  let m = seg.match(/\bnotes?\s*(?:is|are|:)?\s*(.+)$/i);
+  if (m) { c.notes = clip(m[1]); seg = seg.slice(0, m.index); }
+  m = seg.match(new RegExp('\\bcell\\s*line\\s*(?:is|:|=)?\\s*([^,.;]+?)' + stopAt, 'i')) || seg.match(new RegExp('(?:^|[,.;]\\s*)line\\s*(?:is|:|=)?\\s*([^,.;]+?)' + stopAt, 'i'));
+  if (m) c.line = clip(m[1]);
+  m = seg.match(new RegExp('\\bnaive(?:\\s+(?:condition|medium|media|culture))?\\s*(?:is|:|=|in)?\\s*([^,.;]+?)' + stopAt, 'i')); if (m) c.naive = clip(m[1]);
+  c.fbs = speechFbs(seg);
+  m = seg.match(new RegExp('\\b(?:called|named|name)\\s*(?:is|:)?\\s*([^,.;]+?)' + stopAt, 'i'));
+  if (m) c.name = clip(m[1]);
+  else {
+    const first = clip(seg.split(/[,.;]/).find(p => p.trim()) || '').replace(/^(?:with|has|have|uses|using|gets|is)\s+/i, '');
+    if (first && first.length <= 40 && !FIELD.test(first)) c.name = first;
+  }
+  return c;
+}
+function typeRx(t) {
+  const k = t.toLowerCase();
+  if (/h\s*&\s*e/.test(k)) return /\bh\s*(?:&|and|n)\s*e\b|\bhematoxylin|\bhaematoxylin/i;
+  if (/micro.?ct/.test(k)) return /\bmicro[\s-]?c\.?\s?t\b/i;
+  if (/stain/.test(k)) return /\b(?:if\s+|immuno\w*\s+)?stain\w*|\bimmunofluo\w*/i;
+  if (/dissect/.test(k)) return /\bdissect\w*/i;
+  return new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]?'), 'i');
+}
+function speechStops(seg, keys) {
+  let days = [], m;
+  const rx = /\bdays?\s*((?:\d+\s*(?:,|and|&|or)?\s*)+)/gi;
+  while ((m = rx.exec(seg))) days.push(...(m[1].match(/\d+/g) || []).map(Number));
+  days = [...new Set(days.filter(d => d >= 0 && d <= 60))];
+  if (!days.length) return [];
+  let conds = [];
+  m = seg.match(/\bconditions?\s+((?:(?:[a-h]|be|bee|see|sea|dee|\d)\b\s*(?:,|and|&)?\s*)+)/i);
+  if (m) conds = m[1].split(/[\s,&]+|and/i).filter(Boolean).map(condKey).filter(k => keys.includes(k));
+  if (!conds.length || /\b(?:all|both|every|everything)\b/i.test(seg)) conds = ['all'];
+  m = seg.match(/\bn\s*(?:=|equals|is|of)?\s*(\d+)\b/i) || seg.match(/\b(\d+)\s*(?:aggregates?|embryos?|structures?|samples?|organoids?|wells?|each)\b/i);
+  const n = m ? m[1] : '';
+  const purpose = S.types.filter(t => typeRx(t).test(seg));
+  const ends = /\b(?:last day|that'?s the end|end(?:s|ing)? (?:it|them|the experiment)|finish(?:es)? (?:it|them|the experiment))\b/i.test(seg);
+  const nm = seg.match(/\bnotes?\s*(?:is|are|:)?\s*(.+)$/i);
+  const out = [];
+  for (const d of days) for (const c of conds) out.push({day: d, cond: c, n, purpose, ends, notes: nm ? clip(nm[1]) : ''});
+  return out;
+}
+function parseExpSpeech(text) {
+  const s = speechNorm(text);
+  const KEYS = [['exp', /\b(?:experiment|exp)(?:\s+(?:number|no\.?))?\s*#?\s*(\d+)\b/gi], ['title', /\b(?:short\s+)?title\b(?:\s+is)?\s*:?/gi],
+    ['split', /\b(?:split(?:ting)?|passag\w+)\b/gi], ['agg', /\baggregat(?:ion|ing|ed)\b|\baggregate\s+(?:on|is|day|at)\b/gi], ['ind', /\binduction\b/gi],
+    ['end', /\b(?:last|final)\s+day\b|\b(?:end|finish|stop)(?:s|ing)?\s+(?:at|on)\s+day\b|\b(?:until|up\s+to|till|through)\s+day\b/gi],
+    ['aim', /\b(?:idea(?:\s+to\s+test)?|aim|hypothesis|question)\b(?:\s+is)?\s*:?/gi],
+    ['cond', /\bcondition\s+([a-h]|be|bee|see|sea|dee|\d)\b/gi], ['stop', /\b(?:fix|fixing|fixation|fixed)\b/gi]];
+  let hits = [];
+  for (const [k, rx] of KEYS) { let m; while ((m = rx.exec(s))) hits.push({k, i: m.index, j: m.index + m[0].length, g: m[1]}); }
+  hits.sort((a, b) => a.i - b.i || b.j - a.j);
+  const kept = [];
+  for (const h of hits) {
+    const last = kept[kept.length - 1];
+    if (last && h.i < last.j) continue;                        // overlaps the previous keyword
+    if (h.k === 'exp' && kept.some(x => x.k === 'exp')) continue;
+    if (last) {
+      const gap = s.slice(last.j, h.i), brk = /[.;!?\n]/.test(gap), clause = brk || /,\s*(?:and\s+|then\s+|also\s+)?$/i.test(gap);
+      if (last.k === 'aim' && !clause) continue;                  // an idea can mention aggregation, conditions… mid-sentence
+      if (last.k === 'stop' && ['cond', 'end', 'agg'].includes(h.k) && !brk) continue;   // "fix on day 10, condition A, last day"
+    }
+    kept.push(h);
+  }
+  const P = {conditions: [], stops: [], got: []}, segs = kept.map((h, n) => ({...h, seg: s.slice(h.j, n + 1 < kept.length ? kept[n + 1].i : s.length)}));
+  let titleFromExp = '';
+  for (const h of segs) {
+    const seg = h.seg;
+    if (h.k === 'exp' && !P.exp_no) { P.exp_no = h.g; titleFromExp = clip(seg.split(/[.;!?]/)[0]); }
+    else if (h.k === 'title') P.title = clip(seg.split(/[.;!?]/)[0]);
+    else if (h.k === 'agg') { const d = speechDate(seg); if (d) P.d0 = d; }
+    else if (h.k === 'split') { const d = speechDate(seg); if (d) P.split = d; }
+    else if (h.k === 'ind') {
+      const m = seg.match(/(\d+)\s*days?\b/i) || seg.match(/\b(?:of|is|for)\s+(\d+)\b/i);
+      if (m && +m[1] <= 14) P.induction_days = +m[1];
+      else { const d = speechDate(seg); if (d) P.split = d; }
+    }
+    else if (h.k === 'end') { const m = seg.match(/\d+/); if (m && +m[0] >= 1 && +m[0] <= 60) P.end_day = +m[0]; }
+    else if (h.k === 'aim') P.aim = clip(seg.replace(/^\s*(?:to\s+test|is)\b/i, ''));
+    else if (h.k === 'cond') P.conditions.push(speechCond(condKey(h.g), seg));
+  }
+  const keys = P.conditions.map(c => c.key).concat(draft ? draft.conditions.map(c => c.key) : []);
+  for (const h of segs) if (h.k === 'stop') P.stops.push(...speechStops(h.seg, keys));
+  if (!P.title && titleFromExp && titleFromExp.length <= 80) P.title = titleFromExp;
+  if (P.aim) P.aim = P.aim[0].toUpperCase() + P.aim.slice(1);
+  return P;
+}
+let VFILL = null;                                  // what the last voice description filled in, shown at the top of the form
+function applyExpSpeech(text) {
+  const P = parseExpSpeech(text), d = draft, got = [];
+  if (P.exp_no) { d.exp_no = P.exp_no; got.push('number'); }
+  if (P.title) { d.title = P.title; got.push('title'); }
+  if (P.induction_days != null) { d.induction_days = P.induction_days; got.push('induction days'); }
+  if (P.end_day) { d.end_day = P.end_day; got.push('last day'); }
+  if (P.d0) { d.d0 = P.d0; got.push('aggregation day'); }
+  else if (P.split) { d.d0 = addDays(P.split, +d.induction_days || 0); got.push('aggregation day (from the split)'); }
+  if (P.aim) { d.aim = d.aim ? d.aim + '\n' + P.aim : P.aim; got.push('idea'); }
+  if (P.conditions.length) {
+    const blank = c => !c.name && !c.line && !c.naive && !c.notes;
+    if (!d.uid && d.conditions.length === 1 && blank(d.conditions[0]) && !P.conditions.some(c => c.key === d.conditions[0].key)) d.conditions = [];
+    for (const pc of P.conditions) {
+      const c = d.conditions.find(c => c.key === pc.key);
+      if (c) { for (const k of ['name', 'line', 'naive', 'fbs', 'notes']) if (pc[k]) c[k] = pc[k]; }
+      else d.conditions.push({...pc, fbs: pc.fbs || (d.conditions[0] && d.conditions[0].fbs) || ''});
+    }
+    got.push(P.conditions.length === 1 ? '1 condition' : `${P.conditions.length} conditions`);
+  }
+  if (P.stops.length) {
+    const keys = d.conditions.map(c => c.key);
+    for (const st of P.stops) d.stops.push({...st, cond: keys.includes(st.cond) ? st.cond : 'all'});
+    got.push(P.stops.length === 1 ? '1 stop' : `${P.stops.length} stops`);
+  }
+  VFILL = {got, text};
+}
+const VOICE_EXAMPLE = 'Experiment 4, FBS 5 versus 20. Aggregation on Friday 11 December, induction 3 days, last day 16. Idea to test: does lower FBS keep the structures compact. Condition A, 20% FBS, cell line H9, naive PXGL, FBS day 3 10, day 5 20. Condition B, 5% FBS, FBS day 3 5. Fix on day 10, condition A, for H&E, n 6. Fix all on day 14 for IF staining.';
+function openVoiceExp() {
+  VO = {mode: 'exp', rec: null, on: false, bad: false, job: null};
+  voicePanel('Describe the experiment', 'Say what you would type in the form. The tracker fills it in, and you check it before creating.',
+    'Fill the form', `<details class="vex"><summary>What to say — an example</summary><p>${esc(VOICE_EXAMPLE)}</p><p class="muted small">Key words it listens for: experiment, title, aggregation (a date), induction … days, last day, idea, condition A / B (name, cell line, naive, FBS day 3 20…), fix on day … (condition, what for, n).</p></details>`);
+}
+
+// ---------------------------------------------------------------- clicks
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const a = b.dataset.act, uid = b.dataset.uid;
+  if (a === 'mback') { if (ev.target === b) closeModal(); return; }
+  if (b.tagName === 'A' && !b.href) ev.preventDefault();
+  try {
+    switch (a) {
+      case 'tab': go(b.dataset.tab); break;
+      case 'open': go('exps', uid); break;
+      case 'jump': ev.preventDefault(); jump(uid, b.dataset.day); break;
+      case 'voice': openVoice(uid, +b.dataset.day); break;
+      case 'vexp': if (draft) openVoiceExp(); break;
+      case 'vmic': if (VO && VO.on) vStop(), vMicBox(); else vListen(); break;
+      case 'vsave': await saveVoice(); break;
+      case 'vclose': closeVoice(true); break;
+      case 'vback': if (ev.target === b && !$('#vtext').value.trim()) closeVoice(); break;
+      case 'new': openEdit(); break;
+      case 'calw': { const d = +b.dataset.d; V.cal.sel = d ? addDays(V.cal.sel, d) : S.today; V.cal.mon = V.cal.sel.slice(0, 7); render(); break; }
+      case 'calm': {
+        const d = +b.dataset.d;
+        if (!d) { V.cal.sel = S.today; V.cal.mon = S.today.slice(0, 7); }
+        else { const [y, m] = V.cal.mon.split('-').map(Number); V.cal.mon = isoOf(new Date(y, m - 1 + d, 1)).slice(0, 7); }
+        render(); break;
+      }
+      case 'calday': {
+        V.cal.sel = b.dataset.date; V.cal.mon = b.dataset.date.slice(0, 7); render();
+        const el = document.getElementById('w-' + b.dataset.date);
+        if (el) { const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight) el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('flash'); }
+        break;
+      }
+      case 'edit': openEdit(uid); break;
+      case 'check': {
+        const p = {uid, day: +b.dataset.day, item: b.dataset.item, done: b.dataset.on !== '1'};
+        if (b.dataset.cond) p.cond = b.dataset.cond;
+        if (b.dataset.conds) p.conds = JSON.parse(b.dataset.conds);
+        b.closest('.item')?.classList.toggle('done', p.done && !p.cond);
+        await act('/api/check', p); break;
+      }
+      case 'prog': await act('/api/progress', {uid, stop: b.dataset.stop, type: b.dataset.type, step: b.dataset.step, done: b.dataset.on !== '1'}); break;
+      case 'archive': await act('/api/archive', {uid, archived: b.dataset.on !== '1'}); toast(b.dataset.on === '1' ? 'Back in the list' : 'Archived'); break;
+      case 'export': await shareRecord(uid, b.dataset.day !== undefined ? +b.dataset.day : undefined); break;
+      case 'backup': await backupNow(); break;
+      case 'undelete': await act('/api/undelete', {i: +b.dataset.i}); toast('Back in the list'); break;
+      case 'saveproto': await act('/api/settings', {protocol: $('#proto').value}); toast('Protocol saved — new experiments will use it'); break;
+      case 'protoorig': $('#proto').value = S.default_protocol; toast('Original restored here — press Save to keep it'); break;
+      case 'savedown': await act('/api/settings', {downstream: $('#down').value}); toast('Saved'); break;
+      case 'downorig': $('#down').value = S.default_downstream; toast('Original restored here — press Save to keep it'); break;
+      // edit window
+      case 'cancel': closeModal(); break;
+      case 'addcond': draft.conditions.push({key: nextKey(), name: '', line: '', naive: '', fbs: draft.conditions.length ? draft.conditions[draft.conditions.length - 1].fbs : '', notes: ''}); renderEdit(); $(`#modal [data-c="${draft.conditions.length - 1}"][data-k="name"]`).focus(); break;
+      case 'delcond': { const k = draft.conditions[+b.dataset.i].key; draft.conditions.splice(+b.dataset.i, 1); draft.stops = draft.stops.filter(s => s.cond !== k); renderEdit(); break; }
+      case 'addstop': draft.stops.push({day: '', cond: 'all', n: '', purpose: [], ends: false, notes: ''}); renderEdit(); $(`#modal [data-s="${draft.stops.length - 1}"][data-k="day"]`).focus(); break;
+      case 'delstop': draft.stops.splice(+b.dataset.i, 1); renderEdit(); break;
+      case 'purp': { const s = draft.stops[+b.dataset.i], t = b.dataset.t; s.purpose = s.purpose.includes(t) ? s.purpose.filter(x => x !== t) : [...s.purpose, t]; renderEdit(); break; }
+      case 'protodefault': draft.protocol = S.protocol; renderEdit(); break;
+      case 'saveexp': {
+        b.disabled = true;
+        try { const r = await api('/api/experiment', draft); S = r.state; const isNew = !draft.uid; closeModal(); go('exps', r.uid); toast(isNew ? 'Experiment created' : 'Saved'); }
+        catch (e) { editError(e.message); b.disabled = false; }
+        break;
+      }
+      case 'delexp': {
+        const e = exp(draft.uid);
+        if (!confirm(`Delete ${e.label} (${e.code})?\n\nYou can put it back later in Settings.`)) break;
+        const r = await api('/api/delete', {uid: draft.uid}); S = r.state; closeModal(); go('exps'); toast('Deleted');
+        break;
+      }
+    }
+  } catch (e) { toast(e.message, 'bad'); }
+});
+
+// ---------------------------------------------------------------- start
+readHash();
+refresh();
+const idle = () => !draft && !VO && !(document.activeElement && document.activeElement.matches('textarea,input,select'));
+setInterval(() => { if (idle()) refresh(); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && idle()) refresh(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body></html>
